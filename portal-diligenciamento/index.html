@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACRO | Diligenciamento</title>
+  <meta name="description" content="Painel de diligenciamento de pedidos ACRO: do pedido à entrega, com as prioridades à vista.">
+  <meta name="theme-color" content="#005b46">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="top">
+    <button class="menu-toggle" id="menuToggle" aria-label="Alternar menu lateral" aria-controls="sidebar" aria-expanded="true">☰</button>
+    <strong>ACRO <span>— Gestão Inteligente de Pedidos</span></strong>
+    <span class="operator-label" id="operatorLabel">Área do diligenciador</span>
+  </header>
+
+  <!-- Menu lateral -->
+  <aside class="sidebar" id="sidebar">
+    <a class="side-brand" href="#" id="brandLink" aria-label="ACRO — ir para Pedidos">
+      <img alt="ACRO Cabos de Aço" class="brand-img" id="brandImg" hidden>
+      <span class="brand-fallback" id="brandFallback"><b>ACRO</b><small>Cabos de aço</small></span>
+    </a>
+    <div class="side-caption">OPERAÇÃO</div>
+    <nav class="tabs" aria-label="Menu principal">
+      <button data-tab="overview">▦&nbsp; Dashboard e funil</button>
+      <button data-tab="orders">▤&nbsp; Pedidos</button>
+      <button data-tab="services">◇&nbsp; Serviços</button>
+      <button data-tab="schedule">▤&nbsp; Agendamento de Entrega</button>
+      <button data-tab="quality">▥&nbsp; Qualidade da base</button>
+    </nav>
+    <!-- Alterna para o painel da outra filial (base de dados própria) -->
+    <div id="panelLinks"></div>
+    <div class="side-footer"><b id="sideTitle"></b><span id="storeStatus">Carregando…</span><small id="baseStartLabel"></small></div>
+  </aside>
+
+  <main id="main">
+    <!-- Barra de ferramentas -->
+    <div class="workspace-toolbar">
+      <span class="crumb">Operações <span class="toolbar-separator">/</span> Diligenciamento</span>
+      <button class="quiet" id="reviewAlerts" type="button">Consultar inconsistências</button>
+      <button class="quiet" id="exportExcelReport" type="button">Baixar relatório Excel</button>
+      <button class="quiet" id="refreshOrders" type="button">Atualizar pedidos</button>
+      <div class="logistics-actions">
+        <button class="quiet" id="milestoneAlerts" type="button">Alertas</button>
+        <button class="quiet" id="recoverOrders" type="button">Pedidos excluídos</button>
+        <button class="quiet" id="identifyActor" type="button">Identificar responsável</button>
+        <button class="quiet" id="openSettings" type="button">⚙ Dados e sincronização</button>
+      </div>
+    </div>
+
+    <section class="heading">
+      <div>
+        <div class="eyebrow">PAINEL GERENCIAL · VISÃO DA OPERAÇÃO</div>
+        <h1 id="pageTitle">Pedidos</h1>
+        <p>Do pedido à entrega, com as prioridades à vista.</p>
+      </div>
+      <label class="reference">Data de referência
+        <input type="date" id="asof">
+        <small>Prazos calculados na data selecionada</small>
+      </label>
+    </section>
+
+    <p class="order-notice" id="globalNotice" role="status" hidden></p>
+
+    <div class="workspace-grid" id="workspaceGrid">
+      <div class="workspace-center">
+        <!-- Filtros -->
+        <section class="filters panel" id="filters" aria-label="Filtros">
+          <label class="wide">Buscar pedido ou referência
+            <input id="search" type="search" placeholder="PV, cliente, PO, OC de compras ou Transferência OS" autocomplete="off">
+          </label>
+          <label>Base<select id="base"><option value="">Todas as bases</option></select></label>
+          <label>Vendedor<select id="seller"><option value="">Todos os vendedores</option></select></label>
+          <label>Cliente<select id="client"><option value="">Todos os clientes</option></select></label>
+          <label>Referência
+            <select id="referenceFilter">
+              <option value="">Todas as referências</option>
+              <option value="scope:oc">Com OC de compras</option>
+              <option value="scope:os">Com Transferência OS</option>
+              <option value="scope:both">Com ambas</option>
+              <optgroup label="OC de compras" id="ocReferenceOptions"></optgroup>
+              <optgroup label="Transferência OS" id="osReferenceOptions"></optgroup>
+            </select>
+          </label>
+          <label>Situação
+            <select id="state">
+              <option value="">Todas as situações</option>
+              <option>Em atraso</option><option>Em andamento</option><option>Concluído</option><option>Revisar</option><option>Cancelado</option>
+              <optgroup label="Situação do pedido">
+                <option value="status:NOVO PEDIDO">NOVO PEDIDO</option>
+                <option value="status:TRANSFERÊNCIA">TRANSFERÊNCIA</option>
+                <option value="status:EXPEDIÇÃO">EXPEDIÇÃO</option>
+                <option value="status:FABRICAÇÃO">FABRICAÇÃO</option>
+                <option value="status:COMPRAS">COMPRAS</option>
+                <option value="status:AGENDAMENTO">AGENDAMENTO</option>
+              </optgroup>
+            </select>
+          </label>
+          <button class="quiet" id="reset" type="button">Limpar filtros</button>
+        </section>
+
+        <div class="reason-shortcuts" id="reasonShortcuts">
+          <button id="missingReasons" class="quiet" aria-pressed="false" type="button">Atrasos sem justificativa (0)</button>
+          <span>Abertos vencidos e concluídos com atraso · respeita os filtros selecionados.</span>
+        </div>
+        <p class="scope" id="scope" aria-live="polite"></p>
+
+        <!-- VISÃO: Dashboard e funil -->
+        <section class="view" id="overview" hidden>
+          <section class="panel journey-panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">FUNIL DE DILIGENCIAMENTO</div>
+                <h2>Funil de diligenciamento</h2>
+                <p class="hint" id="journeyCount"></p>
+              </div>
+              <div class="panel-actions">
+                <a href="#completeBase" class="quiet link-button">Consultar as 28 colunas ↓</a>
+                <button class="primary-button" id="generateManagement" type="button">Gerar dashboard gerencial</button>
+              </div>
+            </div>
+            <p class="hint">Pedidos agrupados pelo status da planilha. Clique em um cartão para acompanhar todas as etapas; role para os lados para percorrer o funil.</p>
+            <div class="legend">
+              <span><i class="tone-done"></i>Marco registrado</span><span><i class="tone-active"></i>Acompanhar</span>
+              <span><i class="tone-late"></i>Prazo vencido</span><span><i class="tone-review"></i>Revisar</span><span><i class="tone-unknown"></i>Sem informação</span>
+            </div>
+            <div id="journeyTable"></div>
+          </section>
+          <div class="charts">
+            <section class="panel"><div class="eyebrow">FLUXO OPERACIONAL</div><h2>Onde estão os pedidos</h2><p class="hint">Etapas dos registros em aberto</p><div id="stages"></div></section>
+            <section class="panel"><div class="eyebrow">PRIORIDADE DE ACOMPANHAMENTO</div><h2>Risco de prazo</h2><p class="hint">Registros em aberto por vencimento</p><div id="risk"></div></section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">ATENÇÃO</div><h2>Prioridades de diligenciamento</h2><p class="hint">Em atraso primeiro; depois, registros sem prazo e próximos vencimentos.</p></div>
+              <button class="quiet" id="allOrders" type="button">Ver todos os pedidos →</button>
+            </div>
+            <div id="priority"></div>
+          </section>
+        </section>
+
+        <!-- VISÃO: Pedidos -->
+        <section class="view" id="orders" hidden>
+          <section class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">CARTEIRA</div><h2>Pedidos</h2></div>
+              <div class="actions">
+                <button class="primary-button" id="newOrderButton" type="button">+ Novo pedido</button>
+                <label class="inline">Ordenar
+                  <select id="sort">
+                    <option value="priority">Prioridade</option>
+                    <option value="startDesc">Início do processo (mais recente)</option>
+                    <option value="due">Previsão de entrega</option>
+                    <option value="client">Cliente</option>
+                    <option value="pv">PV</option>
+                  </select>
+                </label>
+                <button class="quiet" id="export" type="button">Exportar CSV</button>
+              </div>
+            </div>
+            <div id="orderTable"></div>
+            <div class="pager"><button class="quiet" id="prev" type="button">← Anterior</button><span id="pageInfo"></span><button class="quiet" id="next" type="button">Próxima →</button></div>
+          </section>
+        </section>
+
+        <!-- VISÃO: Serviços -->
+        <section class="view" id="services" hidden>
+          <section class="panel">
+            <div class="panel-head"><div><div class="eyebrow">INSPEÇÃO E APROVAÇÃO</div><h2>Serviços</h2><p class="hint">Com fim da inspeção e aprovação do cliente, o pedido passa para PRODUTO e volta ao fluxo comercial.</p></div></div>
+            <div id="serviceTable"></div>
+          </section>
+        </section>
+
+        <!-- VISÃO: Agendamento de Entrega -->
+        <section class="view" id="schedule" hidden>
+          <section class="panel">
+            <div class="panel-head">
+              <div><div class="eyebrow">PORTAIS E CONTATOS DE CLIENTES</div><h2>Agendamento de Entrega</h2><p class="hint" id="scheduleCount"></p></div>
+              <div class="actions"><button class="primary-button" id="scheduleAdd" type="button">+ Nova linha</button></div>
+            </div>
+            <div class="filters schedule-filters">
+              <label class="wide">Buscar<input id="scheduleSearch" type="search" placeholder="Empresa, link, contato ou observação"></label>
+              <label>Tipo<select id="scheduleType"><option value="all">Todos os registros</option><option value="company">Somente empresas</option><option value="info">Informações complementares</option></select></label>
+              <button class="quiet" id="scheduleReset" type="button">Limpar</button>
+            </div>
+            <p class="scope" id="scheduleResult"></p>
+            <p class="security-note">Por segurança, este portal não armazena logins nem senhas de portais de clientes. Guarde credenciais em um gerenciador de senhas da empresa.</p>
+            <div id="scheduleTable"></div>
+          </section>
+        </section>
+
+        <!-- VISÃO: Qualidade da base -->
+        <section class="view" id="quality" hidden>
+          <section class="panel">
+            <div class="panel-head"><div><div class="eyebrow">CONSISTÊNCIA</div><h2>Qualidade da base</h2></div></div>
+            <div id="qualitySummary"></div>
+            <div id="qualityTable"></div>
+          </section>
+        </section>
+
+        <!-- Base operacional completa (28 colunas) -->
+        <section class="panel" id="completeBase">
+          <div class="panel-head">
+            <div><div class="eyebrow">ORIGEM</div><h2>Base operacional completa</h2><p class="hint" id="fullBaseCount"></p></div>
+            <button class="quiet" id="exportFullBase" type="button">Exportar as 28 colunas</button>
+          </div>
+          <p class="hint">Todas as colunas da linha 8 da aba Diligenciamento, na ordem original. Role para os lados para consultar os campos e para baixo para ver todos os registros. Campo vazio é mostrado como “—”. Os campos de atraso podem conter números negativos ou erros de fórmula da origem, preservados sem tratamento.</p>
+          <div id="fullBase"></div>
+        </section>
+      </div>
+
+      <!-- Coluna direita: indicadores -->
+      <aside class="summary-rail" id="summaryRail" aria-label="Resumo dos pedidos filtrados">
+        <h2>Resumo da operação</h2>
+        <p class="rail-caption">Conforme os filtros selecionados</p>
+        <div id="kpis"></div>
+      </aside>
+    </div>
+
+    <footer class="page-footer">
+      <span>ACRO · Inteligência operacional</span>
+      <span id="footerBase"></span>
+    </footer>
+  </main>
+
+  <!-- Ficha do pedido -->
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <div class="dialog-head">
+      <div><div class="eyebrow">DETALHES DO PEDIDO</div><h2 id="detailTitle"></h2></div>
+      <div class="dialog-head-actions"><button class="quiet" id="editThisOrder" type="button">Editar pedido</button><button class="quiet" id="close" type="button">Fechar ×</button></div>
+    </div>
+    <div id="detailBody" class="detail-body"></div>
+  </dialog>
+
+  <!-- Caixa genérica (alertas, histórico, lixeira, virtual, configurações, formulários) -->
+  <dialog id="genericDialog" aria-labelledby="genericTitle">
+    <div class="dialog-head"><h2 id="genericTitle"></h2><button class="quiet" id="genericClose" type="button">Fechar ×</button></div>
+    <div id="genericBody" class="generic-body"></div>
+  </dialog>
+
+  <!-- Dashboard gerencial (impressão / PDF) -->
+  <dialog id="managementDialog" aria-label="Dashboard gerencial ACRO">
+    <div class="mg-toolbar"><strong>ACRO · Dashboard gerencial</strong><div><button class="quiet" id="printManagement" type="button">Imprimir / salvar PDF</button><button class="quiet" id="closeManagement" type="button">Fechar ×</button></div></div>
+    <div id="managementBody"></div>
+  </dialog>
+
+  <!-- Scripts (ordem importa) -->
+  <script src="js/config.js"></script>
+  <script src="data/agendamento.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/data-tools.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

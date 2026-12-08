@@ -1,0 +1,127 @@
+# Documento de entrega — Ecossistema de Diligenciamento ACRO
+
+**Data:** 08/12/2026 · **Versão:** 1.0 · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+
+---
+
+## 1. Fontes utilizadas e divergências
+
+| Fonte | Situação |
+|---|---|
+| Portal antigo | Analisado por completo: telas, textos, filtros, regras de cálculo, validações dos formulários, relatórios e fluxos (Transferência Virtual, histórico, lixeira, alertas). |
+| Dossiês do projeto CASA NOVA (Ecossistema Diligenciamento) | **Não recebidos.** A pasta `02. DILIGENCIAMENTO` estava vazia, o projeto “Ecossistema Diligenciamento” não tinha documentos e o projeto CASA NOVA não pode ser acessado a partir desta sessão. |
+
+**Consequência:** nesta versão, **todas as regras vêm do portal antigo**. A orientação era dar prioridade aos dossiês
+em caso de divergência, mas sem acesso a eles não foi possível compará-los. Quando o dossiê for disponibilizado, confira os pontos abaixo.
+Eles concentram as decisões de negócio do portal, e todos podem ser ajustados em `js/config.js` ou `js/core.js`:
+
+| # | Ponto a validar com o dossiê | Onde ajustar |
+|---|---|---|
+| 1 | Lista de situações (status) e em que etapa do funil cada uma cai | `config.js` (`editStatuses`) e `core.js` (`classify`) |
+| 2 | Critério de “Concluído” (hoje: FINALIZADO ou FATURADO) e de “Revisar” (hoje: sem status, PARCIAL, REFAZER ou data final com status aberto) | `core.js` (`classify`) |
+| 3 | Ordem de prioridade (hoje: atrasados → sem prazo → vence em até 7 dias → demais) | `core.js` (`rank`) |
+| 4 | Regra de serviço: fim da inspeção + aprovação do cliente transformam o pedido em PRODUTO | `core.js` (`normalizeService`) |
+| 5 | Janela do alerta de fornecedor (hoje: 7 dias) | `core.js` (`milestoneAlerts`) |
+| 6 | Lista de vendedores, bases e categorias de atraso | `config.js` |
+| 7 | Layout da planilha de origem (aba `Diligenciamento`, cabeçalho na linha 8, 28 colunas) | `config.js` (`sheetName`, `headerRow`, `columns`) |
+| 8 | Regras próprias do **Painel PR** (vendedores, data de início da base, destino “NO PR”) | `config.js` (`ACRO_PANELS.PR`) |
+
+---
+
+## 2. Funcionalidades recriadas
+
+### Estrutura e navegação
+- [x] Barra superior “ACRO — Gestão Inteligente de Pedidos” e menu lateral recolhível, com logotipo e as telas: **Dashboard e funil, Pedidos, Serviços, Agendamento de Entrega, Qualidade da base**
+- [x] **Painel PR** como painel separado, com base própria, igual ao portal antigo (`/diligenciamentoPR/`): vendedora GISELE TEIXEIRA, “PREVISTO PARA ESTAR NO PR” e “RECEBIMENTO NO PR”, base iniciada em 03/11/2026 e sem a tela de Agendamento. O botão do menu alterna entre **Painel RJ** e **Painel PR**
+- [x] Barra de ferramentas: Consultar inconsistências, Baixar relatório Excel, Atualizar pedidos, Alertas (n), Pedidos excluídos e Identificar responsável
+- [x] Data de referência editável; todos os prazos são recalculados na data escolhida
+- [x] Layout responsivo para computador, tablet e celular
+
+### Filtros e indicadores
+- [x] Busca por PV, cliente, PO, OC, OS (inclusive a Virtual) e NF
+- [x] Filtros de Base, Vendedor, Cliente, Referência (com OC, com OS, com ambas ou uma OC/OS específica) e Situação (calculada ou status do pedido), e o botão Limpar filtros
+- [x] Atalho **Atrasos sem justificativa (n)**
+- [x] Coluna “Resumo da operação”: Registros na visão, Em aberto, Em atraso, Concluídos e Entregas no prazo (%)
+
+### Dashboard e funil
+- [x] Funil kanban com Comercial, Compras, Transferência, Produção/serviço, Faturamento, Entrega/coleta, Concluídos e Cancelados, com cores por situação e legenda
+- [x] “Onde estão os pedidos”: barras por etapa
+- [x] “Risco de prazo”: vencido, vence em até 7 dias, acima de 7 dias e sem prazo
+- [x] “Prioridades de diligenciamento”: os 6 mais críticos
+- [x] **Dashboard gerencial**: indicadores, gráfico mensal, distribuição, etapas, ciclo médio, % de atrasos justificados, ranking por cliente e por vendedor, filtros próprios e **Imprimir / salvar PDF**
+
+### Pedidos
+- [x] Tabela operacional com promessa original × reprogramada, prazo, inspeção, OC (em vermelho até ser recebida), OS, Transferência Virtual e justificativa
+- [x] Ordenação (prioridade, início, previsão, cliente, PV), paginação de 15 em 15 e **Exportar CSV**
+- [x] **+ Novo pedido** com todas as validações do portal antigo: PV duplicado, datas invertidas, tipo PRODUTO/SERVIÇO, campos de serviço e Transferência Virtual
+- [x] **Ficha do pedido** com as 6 etapas (Comercial, Compras, Transferência, Produção/serviço, Faturamento/frete, Entrega), observações e pontos de atenção
+- [x] **Edição completa**: conclusão exige data de finalização; atrasos e “entregue no prazo” são recalculados; a NF de retorno é exigida quando marcada como SIM
+- [x] **Promessa original preservada** na primeira reprogramação
+- [x] **Justificativa de atraso** com categoria (ATRASO)
+- [x] **Transferência Virtual** depois da OS concluída: decidir, criar, atualizar, recusar e revisar o vínculo
+- [x] **Histórico de alterações** por pedido (antes → depois, responsável declarado, data e hora)
+- [x] **Excluir** pedido com **restauração** em “Pedidos excluídos”
+- [x] **Alertas de marcos**: inspeção vencida, aprovação do cliente pendente ou vencida, prazo do fornecedor e promessa original ultrapassada
+
+### Outras telas
+- [x] **Serviços**: inspeção, previsão de aprovação, aprovação e o botão “Atualizar inspeção”
+- [x] **Agendamento de Entrega**: busca, filtro por tipo e links clicáveis para sites e e-mails
+- [x] **Qualidade da base**: 12 verificações de consistência
+- [x] **Base operacional completa**: as 28 colunas na ordem original, com grupos e **Exportar as 28 colunas**
+
+### Relatórios e dados
+- [x] **Relatório Excel completo** com as abas Pedidos, Serviços, Transferências, Agendamento, Histórico, Registros excluídos e Relatório
+- [x] **Backup e importação**: aceita o backup do portal antigo e o backup do portal novo
+
+### Itens novos, que não existiam no portal antigo
+- [x] **Importação da planilha Excel** (aba Diligenciamento, linha 8), nos modos *mesclar* e *substituir*, e **modelo de planilha vazio**
+- [x] Agendamento de Entrega **editável** pela tela
+- [x] Base e categoria de atraso no cadastro e na justificativa
+- [x] Backup diário automático no Google Drive (modo nuvem, últimos 30 dias)
+- [x] Planilha-espelho opcional no Google Sheets
+
+---
+
+## 3. Adaptações para manter o portal gratuito
+
+| No portal antigo | No portal novo | Motivo |
+|---|---|---|
+| Servidor próprio com API (`/api/state`, `/api/history`, `/api/trash`, `/api/transfers`, `/api/restore`) | Site estático + armazenamento no navegador **ou** um arquivo JSON no Google Drive gravado por Google Apps Script | Elimina o servidor pago. GitHub Pages e Apps Script são gratuitos e não pedem cartão. |
+| Histórico e lixeira no servidor | Histórico (até 6.000 eventos) e lixeira guardados junto com os dados | Mesma função, sem banco de dados. |
+| Transferência Virtual processada no servidor | Processada no navegador, com as mesmas regras | Sem servidor. |
+| Controle de conflito por revisão no servidor | Mantido: o Apps Script recusa gravações feitas sobre uma revisão antiga | Mesma proteção contra sobrescrita. |
+| Painel PR guardado só no navegador, sem nuvem | Painel PR com as mesmas funções do RJ (nuvem opcional, relatório Excel, alertas, excluídos e histórico) | O mesmo script gratuito atende os dois painéis, cada um com o seu arquivo no Drive. |
+| Dados embutidos no código da página | Código sem dados; eles entram por importação | O GitHub Pages gratuito exige repositório público. |
+| Credenciais do Agendamento liberadas pelo servidor | **Não armazenadas** | Um site estático não tem como proteger senhas. |
+| Logotipo em imagem embutida | Logotipo em texto por padrão; a imagem oficial pode ser colocada em `assets/` | A imagem original não foi extraída para não pesar o código. Basta copiar o arquivo e configurar `logoUrl`. |
+| Biblioteca Excel sempre carregada | Carregada só quando necessária, do CDN gratuito da SheetJS | A página fica mais leve. |
+
+---
+
+## 4. Pendências e limitações
+
+| # | Pendência ou limitação | Impacto | Como resolver |
+|---|---|---|---|
+| P1 | **Dossiês CASA NOVA não recebidos** | As regras seguem o portal antigo e não foram confrontadas com os dossiês | Disponibilizar o dossiê do Ecossistema Diligenciamento na pasta e revisar os 8 pontos da seção 1 |
+| P2 | **Dados atuais não vêm no código** | O portal novo abre vazio | Exportar do portal antigo (README, seção 5) e importar; leva cerca de 2 minutos |
+| P3 | **Dados do Painel PR**: no portal antigo eles ficavam só no navegador de quem usava o painel (não havia nuvem no PR) | A migração precisa ser feita no computador da equipe PR | Exportar “Transferir dados entre endereços → Exportar dados locais” nesse computador e importar no Painel PR novo (README, seção 5) |
+| P4 | **Logins e senhas do Agendamento** não foram migrados | A equipe precisa de outro lugar para as credenciais | Usar um gerenciador de senhas corporativo |
+| P5 | **Dados pessoais do motorista** (nome, CPF, telefone e placa) foram retirados da lista pública de agendamento | Precisam ser cadastrados de novo, se ainda forem necessários | Cadastrar pela tela; ficam só no navegador ou no Drive |
+| P6 | **Sem login individual**: o responsável é declarado, como no antigo | O histórico depende da identificação feita por cada pessoa | Se o login individual for exigido, será preciso um serviço com autenticação, por exemplo o plano gratuito do Firebase Authentication. Isso fica para uma versão futura |
+| P7 | **Modo local** não compartilha dados entre computadores | Cada navegador tem a sua base | Ativar a sincronização gratuita (PUBLICACAO.md, Parte 2) |
+| P8 | **Funções que precisam de internet**: Excel (biblioteca SheetJS) e o modo nuvem | Sem internet, a geração e a importação de Excel ficam indisponíveis | O restante funciona offline |
+| P9 | O **Apps Script** não pôde ser executado neste ambiente de desenvolvimento | O fluxo de nuvem foi validado só em código e lógica; o modo local foi testado de ponta a ponta | Fazer o teste da Parte 2 do guia ao publicar |
+| P10 | Quem recebe a URL do App da Web e a chave tem acesso total aos dados | É o mesmo nível de proteção do portal antigo, que era público | Trocar a `ACCESS_KEY` sempre que alguém sair da equipe |
+
+---
+
+## 5. Testes realizados (modo local, navegador Chromium)
+
+Todos foram aprovados no computador (1440×900) e no celular (390×844):
+
+importação do backup no formato do portal antigo · indicadores · funil com 8 colunas · ficha do pedido · criação de Transferência Virtual ·
+reprogramação com a promessa original preservada · histórico · bloqueio de conclusão sem data · bloqueio de PV duplicado · cadastro de pedido ·
+justificativa (o pedido sai da lista “sem justificativa”) · exclusão e restauração · alerta de inspeção vencida · qualidade · serviços ·
+agendamento · Painel PR (base isolada, vendedora, rótulos “NO PR”, sem agendamento, importação do arquivo antigo do PR, atalho `pr.html` e retorno ao RJ sem perder dados) · dashboard gerencial · CSV de 28 colunas · relatório Excel com 7 abas · modelo Excel · backup e restauração ·
+importação de planilha (mesclar: 1 pedido novo e 1 atualizado, com datas do Excel e no formato DD/MM/AAAA) · persistência após recarregar ·
+menu no celular · nenhum erro no console.
