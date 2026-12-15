@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.0 · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.1 (atualizada em 15/12/2026, veja a seção 6) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -72,6 +72,7 @@ Eles concentram as decisões de negócio do portal, e todos podem ser ajustados 
 ### Relatórios e dados
 - [x] **Relatório Excel completo** com as abas Pedidos, Serviços, Transferências, Agendamento, Histórico, Registros excluídos e Relatório
 - [x] **Backup e importação**: aceita o backup do portal antigo e o backup do portal novo
+- [x] **Importação do Relatório completo** (.xlsx do portal antigo ou do novo), nos modos *substituir* e *mesclar* (versão 1.1)
 
 ### Itens novos, que não existiam no portal antigo
 - [x] **Importação da planilha Excel** (aba Diligenciamento, linha 8), nos modos *mesclar* e *substituir*, e **modelo de planilha vazio**
@@ -103,7 +104,7 @@ Eles concentram as decisões de negócio do portal, e todos podem ser ajustados 
 | # | Pendência ou limitação | Impacto | Como resolver |
 |---|---|---|---|
 | P1 | **Dossiês CASA NOVA não recebidos** | As regras seguem o portal antigo e não foram confrontadas com os dossiês | Disponibilizar o dossiê do Ecossistema Diligenciamento na pasta e revisar os 8 pontos da seção 1 |
-| P2 | **Dados atuais não vêm no código** | O portal novo abre vazio | Exportar do portal antigo (README, seção 5) e importar; leva cerca de 2 minutos |
+| P2 | **Dados atuais não vêm no código** | O portal novo abre vazio em cada navegador novo | Importar o Relatório completo do portal antigo (README, seção 5.1); leva menos de 1 minuto. Com a nuvem ativa, basta importar uma vez |
 | P3 | **Dados do Painel PR**: no portal antigo eles ficavam só no navegador de quem usava o painel (não havia nuvem no PR) | A migração precisa ser feita no computador da equipe PR | Exportar “Transferir dados entre endereços → Exportar dados locais” nesse computador e importar no Painel PR novo (README, seção 5) |
 | P4 | **Logins e senhas do Agendamento** não foram migrados | A equipe precisa de outro lugar para as credenciais | Usar um gerenciador de senhas corporativo |
 | P5 | **Dados pessoais do motorista** (nome, CPF, telefone e placa) foram retirados da lista pública de agendamento | Precisam ser cadastrados de novo, se ainda forem necessários | Cadastrar pela tela; ficam só no navegador ou no Drive |
@@ -125,3 +126,34 @@ justificativa (o pedido sai da lista “sem justificativa”) · exclusão e res
 agendamento · Painel PR (base isolada, vendedora, rótulos “NO PR”, sem agendamento, importação do arquivo antigo do PR, atalho `pr.html` e retorno ao RJ sem perder dados) · dashboard gerencial · CSV de 28 colunas · relatório Excel com 7 abas · modelo Excel · backup e restauração ·
 importação de planilha (mesclar: 1 pedido novo e 1 atualizado, com datas do Excel e no formato DD/MM/AAAA) · persistência após recarregar ·
 menu no celular · nenhum erro no console.
+
+---
+
+## 6. Versão 1.1 — atualização da base pelo Relatório completo (15/12/2026)
+
+**Arquivo usado:** `basededados/ACRO-relatorio-completo-20261215T164952Z.xlsx`, gerado pelo portal antigo em 15/12/2026 às 13:49 (8 abas).
+
+**Conteúdo do arquivo:** 228 pedidos ativos (RJ 178, SP 47, PR 2 e 1 sem base), 1.346 eventos de histórico, 6 pedidos excluídos,
+43 Transferências Virtuais (todas com decisão pendente), 32 linhas de agendamento (sem login nem senha) e 2.561 atualizações locais.
+
+**O que mudou no portal**
+- Novo bloco **“Atualizar pela base do portal antigo”** em ⚙ Dados e sincronização, com o botão **Importar relatório completo** e os modos *substituir* e *mesclar*.
+- O botão **Importar planilha** reconhece o relatório completo e o encaminha para essa importação.
+- Backup automático da base atual antes de qualquer importação que altere uma base com dados.
+- Aviso quando o relatório parece ser de outro painel (por exemplo, relatório do RJ no Painel PR).
+- Novo arquivo `js/report-import.js`; ajustes em `js/data-tools.js`, `js/main.js`, `css/style.css`, `index.html` e na documentação.
+
+**Conferências feitas com o arquivo real**
+
+| Conferência | Resultado |
+|---|---|
+| Pedidos, histórico, excluídos, transferências e agendamento lidos | 228 · 1.346 · 6 · 43 · 32 (iguais à aba “Relatório” do arquivo) |
+| Valores dos pedidos × aba “Atualizações locais” (último valor de cada campo) | 2.561 de 2.561 iguais |
+| Situação, etapa, dias de atraso e pontos de atenção calculados pelo portal novo × colunas calculadas do portal antigo (referência 14/12/2026) | 228 de 228 pedidos iguais |
+| Promessas originais recuperadas do histórico | 63 pedidos reprogramados |
+| Pedidos excluídos reconstruídos com os dados do momento da exclusão | 6 de 6, restauráveis |
+| Ida e volta: relatório gerado pelo portal novo e importado num navegador limpo | 0 diferenças em pedidos, histórico, excluídos, transferências e agendamento |
+| Mesclar o mesmo relatório sobre a base já importada | 0 pedidos novos, 0 alterados e nenhum evento duplicado |
+| Painel PR recebendo o relatório do RJ | Aviso exibido; nada alterado ao cancelar |
+| Telas (dashboard, pedidos, ficha, histórico, serviços, agendamento, qualidade, excluídos, alertas) no computador e no celular | Sem erros no console |
+
