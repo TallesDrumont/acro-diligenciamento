@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.2 (atualizada em 15/12/2026, veja as seções 6 e 7) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.3 (atualizada em 15/12/2026, veja as seções 6, 7 e 8) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -193,4 +193,20 @@ menu no celular · nenhum erro no console.
 | Sem internet e volta da conexão | Somente leitura; reconexão automática |
 | Sair da conta | Apaga a cópia do navegador e preserva a base local antiga |
 | Celular | Aprovado |
+
+---
+
+## 8. Versão 1.3 — novo layout do topo das telas (15/12/2026)
+
+Os mostradores do **Resumo da operação** trocaram de lugar com os **filtros**:
+
+| Área | Antes | Agora |
+|---|---|---|
+| Mostradores (registros, em aberto, em atraso, concluídos, entregas no prazo) | Coluna à direita, um embaixo do outro | Faixa no topo da página, lado a lado, com uma cor de destaque por indicador e o resumo do recorte (registros, PVs e data de referência) |
+| Filtros (busca, base, vendedor, cliente, referência, situação) e atalho “Atrasos sem justificativa” | Bloco no topo da página | Coluna à direita, fixa ao rolar a página |
+
+- Os mostradores continuam respeitando os filtros, como antes.
+- Em telas menores (tablet e celular) a ordem fica: mostradores, filtros e depois o conteúdo.
+- Nas telas Serviços e Agendamento de Entrega, mostradores e filtros continuam ocultos, como antes.
+- Conferido em 1440, 1280, 1024 e 390 pixels de largura, sem erros no console.
 
