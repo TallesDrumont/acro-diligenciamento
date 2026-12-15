@@ -29,6 +29,20 @@ window.ACRO_CONFIG = {
    * ------------------------------------------------------------------ */
   syncUrl: '',
 
+  /* ------------------------------------------------------------------
+   * Base compartilhada (recomendado): Supabase do Ecossistema ACRO.
+   * Com url e key preenchidos, o portal pede o e-mail e o código do
+   * Ecossistema ACRO e grava tudo no banco (tabelas diligenciamento_*,
+   * criadas por supabase/diligenciamento.sql). A key é a chave pública
+   * "anon" do projeto: ela sozinha não dá acesso a nada, porque o banco
+   * exige login e a área "diligenciamento" no perfil.
+   * Deixe url vazio para voltar ao modo local ou ao Google Apps Script.
+   * ------------------------------------------------------------------ */
+  supabase: {
+    url: 'https://qmqgahurngqotgxaeiso.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcWdhaHVybmdxb3RneGFlaXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTYzODMsImV4cCI6MjExMjIzMjM4M30.HR1Ty8wn2enBzPyg3FKk9hyA1bbT_aanBbpjkGhRQRE'
+  },
+
   /* Vendedores oferecidos nos formulários. */
   sellers: ['ANA FREITAS', 'CARLOS OLIVEIRA', 'CAROLINA CONCEIÇÃO', 'CRISTIANI RAMOS', 'JONATAN SOUZA', 'RÔMULO PESTANA', 'TAMARA PEREIRA'],
 

@@ -40,8 +40,9 @@ function bindEvents() {
     $('refreshOrders').disabled = true;
     Store.offline = false;
     await Store.load();
-    afterDataChange();
     $('refreshOrders').disabled = false;
+    if (Store.needsLogin) { showLogin(Store.loginError); return; }
+    afterDataChange();
     notice(Store.offline ? 'Não foi possível atualizar pela nuvem: ' + Store.lastError : 'Pedidos atualizados.', Store.offline ? 'error' : '');
   };
   $('generateManagement').onclick = generateManagement;
@@ -93,12 +94,15 @@ async function init() {
   $('baseStartLabel').textContent = 'Nova base iniciada em ' + date(CFG.baseStart);
   $('footerBase').textContent = 'Nova base operacional · iniciada em ' + date(CFG.baseStart);
   bindEvents();
-  refreshActorLabel();
+  bindLogin();
+  if (Shared.enabled()) $('storeStatus').textContent = 'Conectando à base compartilhada…';
   await Store.load();
-  $('operatorLabel').textContent = CFG.operator + (Store.mode === 'cloud' ? ' · dados sincronizados' : ' · dados neste navegador');
+  refreshActorLabel();
+  $('operatorLabel').textContent = CFG.operator + (Store.backend === 'supabase' ? (Shared.profileName ? ' · ' + Shared.profileName : '') : Store.mode === 'cloud' ? ' · dados sincronizados' : ' · dados neste navegador');
   refreshFilterOptions();
   const initial = (location.hash || '').replace(/^#\/?/, '');
   setTab(TAB_TITLES[initial] && (initial !== 'schedule' || CFG.showSchedule) ? initial : 'orders');
+  if (Store.backend === 'supabase') { if (Store.needsLogin) showLogin(Store.loginError); else afterSharedLoad(); return; }
   if (Store.offline) notice('Não foi possível conectar à nuvem. Exibindo a última cópia local; alterações ficam bloqueadas até reconectar.', 'error');
   else if (!Store.state.orders.length) notice('Base vazia. Abra “⚙ Dados e sincronização” e importe o relatório completo do portal antigo (ACRO-relatorio-completo-….xlsx), um backup ou a planilha Excel, ou cadastre em “+ Novo pedido”.');
 }

@@ -7,6 +7,9 @@
  *
  * Modo LOCAL (padrão): grava no localStorage do navegador. Use o
  *   backup JSON para levar os dados a outro computador.
+ * Modo BASE COMPARTILHADA (padrão quando CFG.supabase está preenchido):
+ *   grava no Supabase do Ecossistema ACRO, com login da equipe. Veja
+ *   js/shared-store.js e supabase/diligenciamento.sql.
  * Modo NUVEM (opcional): grava num arquivo JSON do seu Google Drive
  *   através de um App da Web do Google Apps Script (gratuito, sem
  *   cartão). Cada gravação envia a revisão-base; se outra pessoa
@@ -23,6 +26,8 @@ const HISTORY_LIMIT = 6000;
 const Store = {
   state: null,
   mode: 'local',          // 'local' | 'cloud'
+  backend: 'local',       // 'local' | 'supabase' | 'appsscript'
+  needsLogin: false,
   status: '',             // texto exibido no rodapé da barra lateral
   saving: false,
 
@@ -56,8 +61,10 @@ const Store = {
 
   /* ---------- Carregamento ---------- */
   async load() {
+    if (Shared.enabled()) return this.loadShared();
     const url = this.syncUrl();
     if (url) {
+      this.backend = 'appsscript';
       this.mode = 'cloud';
       try {
         const remote = await this.cloudRequest({ action: 'load' });
@@ -75,8 +82,68 @@ const Store = {
       }
     }
     this.mode = 'local';
+    this.backend = 'local';
     this.state = this.readLocal();
     this.status = 'Dados neste navegador';
+  },
+
+  /** Base compartilhada (Supabase do Ecossistema ACRO). */
+  async loadShared() {
+    this.mode = 'cloud'; this.backend = 'supabase';
+    this.offline = false; this.needsLogin = false; this.loginError = '';
+    try {
+      if (!(await Shared.hasSession())) {
+        this.needsLogin = true; this.state = this.emptyState(); this.status = 'Entre para ver a base compartilhada';
+        return;
+      }
+      await Shared.loadProfile();
+      const r = await Shared.rpc('dil_carregar', { p_painel: CFG.panel });
+      this.state = r && r.estado ? this.sanitize({ ...r.estado, revision: r.revisao }) : this.emptyState();
+      this.state.revision = Number(r?.revisao) || 0;
+      this.remote = { by: r?.atualizado_por || '', at: r?.atualizado_em || '' };
+      Shared.writeCache(this.state);
+      this.status = 'Base compartilhada · ' + Shared.profileName;
+    } catch (error) {
+      if (error.auth || error.forbidden) {
+        this.needsLogin = true; this.loginError = error.message; this.state = this.emptyState(); this.status = 'Entre para ver a base compartilhada';
+        if (error.forbidden) await Shared.signOut();
+        return;
+      }
+      const cached = Shared.readCache();
+      this.state = cached ? this.sanitize(cached) : this.emptyState();
+      this.offline = true; this.lastError = error.message;
+      this.status = 'Base compartilhada indisponível · cópia deste navegador';
+    }
+  },
+
+  /** Confere a cada minuto se outra pessoa gravou; atualiza a tela quando é seguro. */
+  startWatch() {
+    if (this.watching || this.backend !== 'supabase') return;
+    this.watching = setInterval(() => this.checkRemote(), 45000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.checkRemote(); });
+  },
+  async checkRemote() {
+    if (this.backend !== 'supabase' || this.needsLogin || this.saving || this.checking || document.hidden) return;
+    this.checking = true;
+    try {
+      if (this.offline) { // a conexão voltou? recarrega tudo (perfil e base)
+        await this.loadShared();
+        if (!this.offline && !this.needsLogin) { afterSharedLoad(); notice('Conexão com a base compartilhada restabelecida.'); }
+        return;
+      }
+      const r = await Shared.rpc('dil_revisao', { p_painel: CFG.panel });
+      if (!r || Number(r.revisao) <= this.state.revision) return;
+      const busy = (typeof editSession !== 'undefined' && editSession?.dirty) || document.querySelector('dialog[open]');
+      if (busy) {
+        if (this.notifiedRevision !== r.revisao) notice(`A base foi atualizada por ${r.atualizado_por || 'outra pessoa'}. Depois de concluir o que está fazendo, clique em “Atualizar pedidos”.`);
+        this.notifiedRevision = r.revisao;
+        return;
+      }
+      await this.loadShared();
+      if (!this.needsLogin) { afterDataChange(); notice(`Base atualizada por ${r.atualizado_por || 'outra pessoa'} às ${new Date(r.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`); }
+    } catch (error) {
+      if (error.auth) { this.needsLogin = true; showLogin(error.message); }
+    } finally { this.checking = false; }
   },
 
   readLocal() {
@@ -104,7 +171,8 @@ const Store = {
    * mutate(draft) altera uma cópia; events = registros de histórico.
    * Em caso de falha, o estado em memória NÃO é alterado.
    */
-  async commit(mutate, events = []) {
+  async commit(mutate, events = [], options = {}) {
+    if (this.needsLogin) throw Error('Entre com o e-mail e o código do Ecossistema ACRO para gravar.');
     if (this.offline) throw Error('Sem conexão com a nuvem. Recarregue a página quando a conexão voltar; nada foi alterado.');
     if (this.saving) throw Error('Aguarde a gravação anterior terminar.');
     const draft = structuredClone(this.state);
@@ -117,7 +185,15 @@ const Store = {
     draft.updatedAt = now;
     this.saving = true;
     try {
-      if (this.mode === 'cloud') {
+      if (this.backend === 'supabase') {
+        const result = await Shared.rpc('dil_salvar', { p_painel: CFG.panel, p_revisao_base: this.state.revision, p_estado: draft, p_motivo: options.reason || null });
+        if (result?.conflito) throw Object.assign(Error(`O portal foi atualizado por ${result.atualizado_por || 'outra pessoa'} às ${new Date(result.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Copie o que digitou e clique em "Atualizar pedidos" antes de tentar novamente.`), { conflict: true, shared: true });
+        draft.revision = Number(result.revisao);
+        this.state = draft;
+        this.remote = { by: result.atualizado_por, at: result.atualizado_em };
+        Shared.writeCache(draft);
+        this.status = 'Base compartilhada · salvo ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      } else if (this.mode === 'cloud') {
         const result = await this.cloudRequest({ action: 'save', baseRevision: this.state.revision, state: draft });
         this.state = this.sanitize(result.state);
         this.cacheLocal();
@@ -130,27 +206,32 @@ const Store = {
         this.status = 'Dados neste navegador · salvo ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       }
     } catch (error) {
+      if (error.conflict && error.shared) throw error;
       if (error.conflict) throw Error('O portal foi atualizado em outro computador. Copie o que digitou e clique em "Atualizar pedidos" antes de tentar novamente.');
+      if (error.auth) { this.needsLogin = true; setTimeout(() => showLogin(error.message), 0); }
       throw error;
     } finally { this.saving = false; }
     window.dispatchEvent(new Event('acro-saved'));
   },
 
   /** Substitui todo o estado (importação de backup ou de planilha). */
-  async replaceAll(nextState, description) {
+  async replaceAll(nextState, description, options = {}) {
     const clean = this.sanitize(nextState);
     await this.commit(draft => {
       draft.orders = clean.orders; draft.transferFlows = clean.transferFlows;
       if (clean.schedule) draft.schedule = clean.schedule;
       draft.trash = clean.trash.length ? clean.trash : draft.trash;
       draft.history = clean.history.length ? clean.history : draft.history;
-    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }]);
+    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }], { reason: options.reason || description });
   }
 };
 
 /* ---------- Responsável declarado (sem login, como no portal antigo) ---------- */
 const Actor = {
-  get() { try { return sessionStorage.getItem('acro.declared-actor') || localStorage.getItem('acro.declared-actor') || ''; } catch { return ''; } },
+  get() {
+    if (Store.backend === 'supabase' && Shared.profileName) return Shared.profileName; // usuário conectado
+    try { return sessionStorage.getItem('acro.declared-actor') || localStorage.getItem('acro.declared-actor') || ''; } catch { return ''; }
+  },
   set(name) { const v = String(name || '').trim().slice(0, 100); sessionStorage.setItem('acro.declared-actor', v); localStorage.setItem('acro.declared-actor', v); return v; }
 };
 

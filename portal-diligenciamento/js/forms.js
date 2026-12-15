@@ -290,7 +290,15 @@ function showAlerts() {
 
 /* ---------- Responsável declarado ---------- */
 function identifyActor() {
+  if (Store.backend === 'supabase') {
+    openDialog('Usuário conectado', `<p>Você está conectado como <strong>${esc(Shared.profileName || 'usuário')}</strong>. Este nome é registrado no histórico de cada alteração.</p><p class="hint">Para trocar de usuário, saia e entre com outro e-mail e código do Ecossistema ACRO.</p><div class="dialog-actions"><button class="quiet" id="actorSignOut" type="button">Sair da conta</button></div>`);
+    $('actorSignOut').onclick = async () => { if (!confirm('Sair da conta neste navegador? A cópia da base guardada neste navegador também será apagada.')) return; await Shared.signOut(); location.reload(); };
+    return;
+  }
   openDialog('Identificar responsável', `<form id="actorForm"><p>Informe seu nome para os próximos registros de histórico. Identificação declarada, sem login.</p><label class="block-label">Nome<input name="actor" maxlength="100" value="${esc(Actor.get())}" autocomplete="name"></label><div class="dialog-actions"><button class="primary-button" type="submit">Salvar</button></div></form>`);
   $('actorForm').onsubmit = e => { e.preventDefault(); const name = Actor.set(e.target.elements.actor.value); refreshActorLabel(); closeDialog(); notice(name ? 'Responsável identificado: ' + name : 'Identificação removida.'); };
 }
-function refreshActorLabel() { const a = Actor.get(); $('identifyActor').textContent = a ? 'Responsável: ' + a.slice(0, 30) : 'Identificar responsável'; }
+function refreshActorLabel() {
+  const a = Actor.get();
+  $('identifyActor').textContent = Store.backend === 'supabase' ? (a ? 'Conectado: ' + a.slice(0, 30) : 'Entrar') : a ? 'Responsável: ' + a.slice(0, 30) : 'Identificar responsável';
+}

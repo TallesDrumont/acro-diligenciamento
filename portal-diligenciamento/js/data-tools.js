@@ -10,11 +10,13 @@
 'use strict';
 
 function openSettings() {
-  const s = Store.state, url = Store.syncUrl();
+  const s = Store.state, url = Store.syncUrl(), shared = Store.backend === 'supabase';
+  const localCopy = shared ? Store.readLocal() : null;
   openDialog('Dados e sincronização', `
     <section class="settings-block">
       <h3>Situação atual</h3>
-      <p><strong>${esc(CFG.panelLabel)}</strong> · <strong>${Store.mode === 'cloud' ? 'Modo nuvem (Google Drive)' : 'Modo local (somente este navegador)'}</strong> · ${s.orders.length} pedidos ativos · ${s.trash.length} excluídos · revisão ${s.revision}${s.updatedAt ? ' · última gravação ' + esc(stamp(s.updatedAt)) : ''}</p>
+      <p><strong>${esc(CFG.panelLabel)}</strong> · <strong>${shared ? 'Base compartilhada do Ecossistema ACRO' : Store.mode === 'cloud' ? 'Modo nuvem (Google Drive)' : 'Modo local (somente este navegador)'}</strong> · ${s.orders.length} pedidos ativos · ${s.trash.length} excluídos · revisão ${s.revision}${shared && Store.remote?.at ? ' · última gravação ' + esc(stamp(Store.remote.at)) + (Store.remote.by ? ' por ' + esc(Store.remote.by) : '') : s.updatedAt ? ' · última gravação ' + esc(stamp(s.updatedAt)) : ''}</p>
+      ${shared ? `<p>Conectado como <strong>${esc(Shared.profileName)}</strong>. Todas as alterações ficam gravadas na base compartilhada e aparecem em qualquer computador.</p>` : ''}
       ${Store.offline ? `<p class="new-order-error">Nuvem indisponível: ${esc(Store.lastError || '')}. Exibindo a última cópia local (somente leitura).</p>` : ''}
     </section>
     <section class="settings-block settings-highlight">
@@ -24,7 +26,7 @@ function openSettings() {
       <label class="block-label">Ao importar
         <select id="reportMode"><option value="replace">Substituir: a base deste painel passa a ser a do relatório</option><option value="merge">Mesclar: atualiza os pedidos do relatório e mantém os que só existem aqui</option></select>
       </label>
-      <p class="hint">Antes de alterar uma base que já tem pedidos, o portal baixa automaticamente um backup (.json) da base atual. Logins e senhas nunca são importados.</p>
+      <p class="hint">${shared ? 'Antes de alterar a base, o banco guarda uma cópia de segurança da versão atual.' : 'Antes de alterar uma base que já tem pedidos, o portal baixa automaticamente um backup (.json) da base atual.'} Logins e senhas nunca são importados.</p>
     </section>
     <section class="settings-block">
       <h3>Backup</h3>
@@ -40,13 +42,19 @@ function openSettings() {
         <select id="excelMode"><option value="merge">Mesclar: atualiza os PVs já existentes e acrescenta os novos</option><option value="replace">Substituir: a base passa a ser somente a planilha</option></select>
       </label>
     </section>
-    <section class="settings-block">
+    ${shared ? `<section class="settings-block">
+      <h3>Base compartilhada</h3>
+      <p>Os pedidos deste painel ficam no banco do Ecossistema ACRO (Supabase). A entrada usa o mesmo e-mail e código do Ecossistema, e o histórico registra quem fez cada alteração. O banco guarda uma cópia de segurança por dia e outra antes de cada importação (60 dias).</p>
+      <div class="dialog-actions left"><button class="quiet" id="sharedReload" type="button">Atualizar agora</button>${localCopy.orders.length ? `<button class="quiet" id="sharedPushLocal" type="button">Enviar os ${localCopy.orders.length} pedidos salvos só neste navegador</button>` : ''}<button class="quiet" id="sharedSignOut" type="button">Sair da conta</button></div>
+      <h3 class="subhead">Cópias de segurança no banco</h3>
+      <div id="sharedBackups"><p class="hint">Carregando…</p></div>
+    </section>` : `<section class="settings-block">
       <h3>Sincronização gratuita entre computadores</h3>
       <p>Opcional. Usa um App da Web do Google Apps Script que grava os dados num arquivo do seu Google Drive. Sem custo e sem cartão de crédito. Passo a passo em <b>docs/PUBLICACAO.md</b>.</p>
       <label class="block-label">URL do App da Web (termina em /exec)<input id="syncUrlInput" value="${esc(url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
       <label class="block-label">Chave de acesso (a mesma definida no Apps Script)<input id="syncKeyInput" type="password" value="${esc(Store.syncKey())}" autocomplete="off"></label>
       <div class="dialog-actions left"><button class="primary-button" id="saveSync" type="button">Salvar e conectar</button><button class="quiet" id="testSync" type="button">Testar conexão</button><button class="quiet" id="pushLocal" type="button">Enviar dados deste navegador para a nuvem</button><button class="quiet" id="disableSync" type="button">Voltar ao modo local</button></div>
-    </section>
+    </section>`}
     <p id="settingsMessage" class="scope" role="status"></p>
     <input type="file" id="backupFile" accept=".json,application/json" hidden>
     <input type="file" id="excelFile" accept=".xlsx,.xlsm,.xls,.csv" hidden>
@@ -61,6 +69,17 @@ function openSettings() {
   $('downloadTemplate').onclick = downloadTemplate;
   $('backupFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { msg(await importBackupFile(f)); afterDataChange(); } catch (error) { msg(error.message, true); } };
   $('excelFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { msg('Lendo planilha…'); msg(await importExcelFile(f, $('excelMode').value)); afterDataChange(); } catch (error) { msg(error.message, true); } };
+  if (shared) {
+    sharedBackupsMarkup().then(html => { if ($('sharedBackups')) { $('sharedBackups').innerHTML = html; $('sharedBackups').querySelectorAll('[data-backup-id]').forEach(b => { b.onclick = async () => { try { await downloadSharedBackup(b.dataset.backupId); msg('Cópia baixada. Para voltar a ela, use “Importar backup”.'); } catch (error) { msg(error.message, true); } }; }); } });
+    $('sharedReload').onclick = async () => { await Store.load(); if (Store.needsLogin) { closeDialog(); showLogin(Store.loginError); return; } afterDataChange(); msg(`Base atualizada: ${Store.state.orders.length} pedidos (revisão ${Store.state.revision}).`); };
+    $('sharedSignOut').onclick = async () => { if (!confirm('Sair da conta neste navegador? A cópia da base guardada neste navegador também será apagada.')) return; await Shared.signOut(); location.reload(); };
+    if ($('sharedPushLocal')) $('sharedPushLocal').onclick = async () => {
+      const local = Store.readLocal();
+      if (!confirm(`Substituir a base compartilhada do ${CFG.panelLabel} (${Store.state.orders.length} pedidos) pelos ${local.orders.length} pedidos salvos só neste navegador?\n\nA versão atual fica guardada nas cópias de segurança do banco.`)) return;
+      try { await Store.replaceAll(local, `Base enviada do navegador de ${Shared.profileName}`, { reason: 'Envio da base local' }); afterDataChange(); msg(`${Store.state.orders.length} pedidos enviados para a base compartilhada.`); } catch (error) { msg(error.message, true); }
+    };
+    return;
+  }
   $('testSync').onclick = async () => {
     const previous = Store.settings();
     Store.saveSettings({ syncUrl: $('syncUrlInput').value.trim(), syncKey: $('syncKeyInput').value.trim() });
@@ -171,7 +190,7 @@ async function importExcelFile(file, mode) {
       if (!next.originalDue) next.originalDue = current.due || rec.due;
       if (JSON.stringify(next) !== JSON.stringify(current)) { next.updatedAt = new Date().toISOString(); draft.orders[i] = next; updatedCount++; }
     }
-  }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: `Planilha ${file.name}: ${imported.length} linhas (${mode === 'replace' ? 'substituição' : 'mescla'})` } } }]);
+  }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: `Planilha ${file.name}: ${imported.length} linhas (${mode === 'replace' ? 'substituição' : 'mescla'})` } } }], { reason: 'Importação da planilha ' + file.name });
   return mode === 'replace' ? `${added} pedidos importados. A base foi substituída pela planilha.` : `Planilha mesclada: ${added} pedidos novos e ${updatedCount} atualizados.`;
 }
 
@@ -231,9 +250,10 @@ async function importReportWorkbook(XLSX, wb, fileName, mode) {
   ];
   if (warnings.length) lines.push('', 'Avisos:', ...warnings.slice(0, 6).map(w => '• ' + w));
   const hasData = current.orders.length || current.trash.length;
-  if (hasData) lines.push('', 'Um backup da base atual será baixado antes da importação.');
+  const shared = Store.backend === 'supabase';
+  if (hasData) lines.push('', shared ? 'A versão atual fica guardada nas cópias de segurança do banco.' : 'Um backup da base atual será baixado antes da importação.');
   if (!confirm(lines.join('\n') + '\n\nContinuar?')) return 'Importação cancelada. Nada foi alterado.';
-  if (hasData) exportBackup();
+  if (hasData && !shared) exportBackup();
 
   const description = `Relatório completo ${fileName} (${summary.source}${when}): ${summary.orders} pedidos, ${mode === 'merge' ? 'mescla' : 'substituição'}`;
   let result = `${summary.orders} pedidos, ${summary.history} eventos de histórico, ${summary.trash} excluídos, ${summary.flows} Transferências Virtuais e ${summary.schedule} linhas de agendamento importados do ${summary.source}.`;
@@ -242,14 +262,14 @@ async function importReportWorkbook(XLSX, wb, fileName, mode) {
     await Store.commit(draft => {
       merged = mergeReportState(draft, incoming);
       Object.assign(draft, { orders: merged.state.orders, transferFlows: merged.state.transferFlows, schedule: merged.state.schedule, trash: merged.state.trash, history: merged.state.history });
-    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }]);
+    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }], { reason: 'Importação do relatório ' + fileName });
     result = `Relatório mesclado: ${merged.added} pedidos novos e ${merged.updated} atualizados. Base com ${Store.state.orders.length} pedidos ativos.`;
   } else {
     await Store.commit(draft => {
       draft.orders = incoming.orders; draft.transferFlows = incoming.transferFlows;
       if (incoming.schedule) draft.schedule = incoming.schedule;
       draft.trash = incoming.trash; draft.history = incoming.history;
-    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }]);
+    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }], { reason: 'Importação do relatório ' + fileName });
   }
   return result + (warnings.length ? ' Avisos: ' + warnings.join(' ') : '');
 }
