@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.3 (atualizada em 15/12/2026, veja as seções 6, 7 e 8) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.4 (atualizada em 15/12/2026, veja as seções 6 a 9) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -209,4 +209,11 @@ Os mostradores do **Resumo da operação** trocaram de lugar com os **filtros**:
 - Em telas menores (tablet e celular) a ordem fica: mostradores, filtros e depois o conteúdo.
 - Nas telas Serviços e Agendamento de Entrega, mostradores e filtros continuam ocultos, como antes.
 - Conferido em 1440, 1280, 1024 e 390 pixels de largura, sem erros no console.
+
+---
+
+## 9. Versão 1.4 — novas categorias de atraso (15/12/2026)
+
+A lista **ATRASO** (ficha do pedido → Entrega, e a janela de justificativa de atraso) ganhou quatro opções: **DILIGENCIAMENTO**, **EXPEDIÇÃO SP**, **EXPEDIÇÃO RJ** e **TRANSPORTE**.
+As oito categorias anteriores continuam iguais, inclusive **EXPEDIÇÃO**, que já está gravada em pedidos da base. A lista fica em `js/config.js` (`delayCategories`).
 
