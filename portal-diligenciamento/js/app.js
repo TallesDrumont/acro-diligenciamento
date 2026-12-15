@@ -229,7 +229,7 @@ function setTab(name) {
   document.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === name); b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'); });
   const noFilters = ['services', 'schedule'].includes(name);
   $('filters').hidden = noFilters; $('reasonShortcuts').hidden = noFilters;
-  $('summaryRail').hidden = noFilters; $('workspaceGrid').classList.toggle('without-rail', noFilters);
+  $('summaryRail').hidden = noFilters; $('filterRail').hidden = noFilters; $('workspaceGrid').classList.toggle('without-rail', noFilters);
   $('completeBase').hidden = !['orders', 'overview'].includes(name);
   $('pageTitle').textContent = TAB_TITLES[name];
   try { history.replaceState(null, '', '#/' + name); } catch { /* arquivo local */ }
