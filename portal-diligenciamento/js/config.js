@@ -57,8 +57,9 @@ window.ACRO_CONFIG = {
   editStatuses: ['NOVO PEDIDO', 'COMPRAS', 'TRANSFERÊNCIA', 'FABRICAÇÃO', 'INSPEÇÃO', 'AG. INSPEÇÃO', 'AG. APROVAÇÃO CLIENTE', 'AG. FATURAMENTO', 'EXPEDIÇÃO', 'AGENDADO', 'CLIENTE RETIRA', 'ENTREGA PARCIAL', 'FINALIZADO', 'FATURADO', 'CANCELADO'],
   serviceOnlyStatuses: ['SERVIÇO', 'AG. SERVIÇO'],
 
-  /* Categorias do campo ATRASO. */
-  delayCategories: ['COMPRAS', 'AGENDAMENTO', 'ESTOQUE', 'PRODUÇÃO', 'COMERCIAL', 'TRANSFERÊNCIA', 'CLIENTE', 'EXPEDIÇÃO'],
+  /* Categorias do campo ATRASO (ficha do pedido → Entrega, e justificativa de atraso).
+   * DILIGENCIAMENTO, EXPEDIÇÃO SP, EXPEDIÇÃO RJ e TRANSPORTE incluídas em 15/12/2026. */
+  delayCategories: ['COMPRAS', 'AGENDAMENTO', 'ESTOQUE', 'PRODUÇÃO', 'COMERCIAL', 'TRANSFERÊNCIA', 'CLIENTE', 'EXPEDIÇÃO', 'DILIGENCIAMENTO', 'EXPEDIÇÃO SP', 'EXPEDIÇÃO RJ', 'TRANSPORTE'],
 
   /* Destino das transferências (aparece em "PREVISTO PARA ESTAR NO …"). */
   destination: 'RIO',
