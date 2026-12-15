@@ -66,48 +66,20 @@
     <p class="order-notice" id="globalNotice" role="status" hidden></p>
 
     <div class="workspace-grid" id="workspaceGrid">
-      <div class="workspace-center">
-        <!-- Filtros -->
-        <section class="filters panel" id="filters" aria-label="Filtros">
-          <label class="wide">Buscar pedido ou referência
-            <input id="search" type="search" placeholder="PV, cliente, PO, OC de compras ou Transferência OS" autocomplete="off">
-          </label>
-          <label>Base<select id="base"><option value="">Todas as bases</option></select></label>
-          <label>Vendedor<select id="seller"><option value="">Todos os vendedores</option></select></label>
-          <label>Cliente<select id="client"><option value="">Todos os clientes</option></select></label>
-          <label>Referência
-            <select id="referenceFilter">
-              <option value="">Todas as referências</option>
-              <option value="scope:oc">Com OC de compras</option>
-              <option value="scope:os">Com Transferência OS</option>
-              <option value="scope:both">Com ambas</option>
-              <optgroup label="OC de compras" id="ocReferenceOptions"></optgroup>
-              <optgroup label="Transferência OS" id="osReferenceOptions"></optgroup>
-            </select>
-          </label>
-          <label>Situação
-            <select id="state">
-              <option value="">Todas as situações</option>
-              <option>Em atraso</option><option>Em andamento</option><option>Concluído</option><option>Revisar</option><option>Cancelado</option>
-              <optgroup label="Situação do pedido">
-                <option value="status:NOVO PEDIDO">NOVO PEDIDO</option>
-                <option value="status:TRANSFERÊNCIA">TRANSFERÊNCIA</option>
-                <option value="status:EXPEDIÇÃO">EXPEDIÇÃO</option>
-                <option value="status:FABRICAÇÃO">FABRICAÇÃO</option>
-                <option value="status:COMPRAS">COMPRAS</option>
-                <option value="status:AGENDAMENTO">AGENDAMENTO</option>
-              </optgroup>
-            </select>
-          </label>
-          <button class="quiet" id="reset" type="button">Limpar filtros</button>
+      <div class="workspace-main">
+        <!-- Mostradores: resumo da operação, no topo da página -->
+        <section class="summary-strip" id="summaryRail" aria-label="Resumo dos pedidos filtrados">
+          <div class="summary-head">
+            <div>
+              <div class="eyebrow">RESUMO DA OPERAÇÃO</div>
+              <p class="rail-caption">Conforme os filtros selecionados</p>
+            </div>
+            <p class="scope" id="scope" aria-live="polite"></p>
+          </div>
+          <div id="kpis"></div>
         </section>
 
-        <div class="reason-shortcuts" id="reasonShortcuts">
-          <button id="missingReasons" class="quiet" aria-pressed="false" type="button">Atrasos sem justificativa (0)</button>
-          <span>Abertos vencidos e concluídos com atraso · respeita os filtros selecionados.</span>
-        </div>
-        <p class="scope" id="scope" aria-live="polite"></p>
-
+        <div class="workspace-center">
         <!-- VISÃO: Dashboard e funil -->
         <section class="view" id="overview" hidden>
           <section class="panel journey-panel">
@@ -210,13 +182,52 @@
           <p class="hint">Todas as colunas da linha 8 da aba Diligenciamento, na ordem original. Role para os lados para consultar os campos e para baixo para ver todos os registros. Campo vazio é mostrado como “—”. Os campos de atraso podem conter números negativos ou erros de fórmula da origem, preservados sem tratamento.</p>
           <div id="fullBase"></div>
         </section>
+        </div>
       </div>
 
-      <!-- Coluna direita: indicadores -->
-      <aside class="summary-rail" id="summaryRail" aria-label="Resumo dos pedidos filtrados">
-        <h2>Resumo da operação</h2>
-        <p class="rail-caption">Conforme os filtros selecionados</p>
-        <div id="kpis"></div>
+      <!-- Coluna direita: filtros (trocaram de lugar com os mostradores) -->
+      <aside class="filter-rail" id="filterRail" aria-label="Filtros">
+        <div class="filter-rail-head">
+          <div class="eyebrow">FILTROS</div>
+          <p class="rail-caption">Valem para os mostradores e para todas as listas</p>
+        </div>
+        <section class="filters" id="filters">
+          <label class="wide">Buscar pedido ou referência
+            <input id="search" type="search" placeholder="PV, cliente, PO, OC de compras ou Transferência OS" autocomplete="off">
+          </label>
+          <label>Base<select id="base"><option value="">Todas as bases</option></select></label>
+          <label>Vendedor<select id="seller"><option value="">Todos os vendedores</option></select></label>
+          <label>Cliente<select id="client"><option value="">Todos os clientes</option></select></label>
+          <label>Referência
+            <select id="referenceFilter">
+              <option value="">Todas as referências</option>
+              <option value="scope:oc">Com OC de compras</option>
+              <option value="scope:os">Com Transferência OS</option>
+              <option value="scope:both">Com ambas</option>
+              <optgroup label="OC de compras" id="ocReferenceOptions"></optgroup>
+              <optgroup label="Transferência OS" id="osReferenceOptions"></optgroup>
+            </select>
+          </label>
+          <label>Situação
+            <select id="state">
+              <option value="">Todas as situações</option>
+              <option>Em atraso</option><option>Em andamento</option><option>Concluído</option><option>Revisar</option><option>Cancelado</option>
+              <optgroup label="Situação do pedido">
+                <option value="status:NOVO PEDIDO">NOVO PEDIDO</option>
+                <option value="status:TRANSFERÊNCIA">TRANSFERÊNCIA</option>
+                <option value="status:EXPEDIÇÃO">EXPEDIÇÃO</option>
+                <option value="status:FABRICAÇÃO">FABRICAÇÃO</option>
+                <option value="status:COMPRAS">COMPRAS</option>
+                <option value="status:AGENDAMENTO">AGENDAMENTO</option>
+              </optgroup>
+            </select>
+          </label>
+          <button class="quiet" id="reset" type="button">Limpar filtros</button>
+        </section>
+        <div class="reason-shortcuts" id="reasonShortcuts">
+          <button id="missingReasons" class="quiet" aria-pressed="false" type="button">Atrasos sem justificativa (0)</button>
+          <span>Abertos vencidos e concluídos com atraso · respeita os filtros selecionados.</span>
+        </div>
       </aside>
     </div>
 
