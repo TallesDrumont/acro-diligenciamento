@@ -131,7 +131,10 @@ function showLogin(message = '') {
 function bindLogin() {
   const d = $('loginDialog');
   d.addEventListener('cancel', e => e.preventDefault()); // não fecha com Esc: a base exige entrada
-  try { $('loginEmail').value = localStorage.getItem('acro.portal.last-email') || localStorage.getItem('eco-acro-login-em') || ''; } catch { /* sem armazenamento */ }
+  try { // último e-mail usado neste portal (só se for um e-mail válido)
+    const last = localStorage.getItem('acro.portal.last-email') || '';
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(last)) $('loginEmail').value = last;
+  } catch { /* sem armazenamento */ }
   $('loginForm').onsubmit = async e => {
     e.preventDefault();
     const button = $('loginSubmit');
