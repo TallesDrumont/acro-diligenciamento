@@ -17,6 +17,7 @@ chave de API nem etapa de compilação.
 Na primeira abertura a base está vazia. Para carregar os dados, clique em **⚙ Dados e sincronização** e escolha uma das opções:
 
 - **Importar backup**: use o arquivo `ACRO-backup-pedidos.json` gerado no portal antigo (botão “Exportar backup”, no fim da página antiga). A seção 5 explica como levar também as Transferências Virtuais.
+- **Importar relatório completo** (recomendado): use o arquivo `ACRO-relatorio-completo-….xlsx`, gerado pelo botão “Baixar relatório Excel” do portal antigo. Ele traz a base inteira: pedidos, histórico, excluídos, Transferências Virtuais e Agendamento. Veja a seção 5.
 - **Importar planilha**: use a planilha de diligenciamento (aba `Diligenciamento`, cabeçalho na linha 8, 28 colunas).
 - Ou cadastre os pedidos em **+ Novo pedido**.
 
@@ -59,6 +60,7 @@ js/detail.js          Ficha do pedido (6 etapas), histórico e Transferência Vi
 js/forms.js           Novo pedido, edição, justificativa, exclusão/restauração e alertas
 js/schedule.js        Agendamento de Entrega (agora editável)
 js/reports.js         Relatório Excel completo e dashboard gerencial (imprimir/PDF)
+js/report-import.js   Leitura do Relatório completo (.xlsx do portal antigo ou do novo) para atualizar a base
 js/data-tools.js      Backup, importação de backup antigo, planilha Excel e sincronização
 js/main.js            Inicialização e eventos
 data/agendamento.js   Lista inicial de agendamento (sem credenciais nem dados pessoais)
@@ -80,7 +82,34 @@ e aguarde de 1 a 2 minutos. O GitHub Pages republica sozinho. Nos computadores, 
 
 **Os dados não são afetados** por atualizações do código, porque ficam no navegador ou no Google Drive, fora dos arquivos do site.
 
-## 5. Migração completa do portal antigo (com Transferências Virtuais)
+## 5. Atualizar a base a partir do portal antigo
+
+### 5.1 Pelo Relatório completo (recomendado)
+
+1. No portal antigo, clique em **Baixar relatório Excel**. O arquivo se chama `ACRO-relatorio-completo-AAAAMMDDTHHMMSSZ.xlsx`.
+2. No portal novo, abra o painel certo (RJ ou PR) e clique em **⚙ Dados e sincronização → Importar relatório completo**.
+3. Escolha o modo:
+   - **Substituir** (padrão): a base do painel passa a ser exatamente a do relatório. Use enquanto o portal antigo ainda for o sistema oficial.
+   - **Mesclar**: os pedidos do relatório atualizam os equivalentes (mesmo identificador ou mesmo PV + cliente) e os pedidos que só existem no portal novo são mantidos. Histórico, excluídos, transferências e agendamento são somados sem duplicar.
+4. Confira o resumo (quantidade de pedidos, histórico, excluídos, Transferências Virtuais e agendamento) e confirme.
+
+O que é importado de cada aba:
+
+| Aba do relatório | No portal novo |
+|---|---|
+| Pedidos | Pedidos ativos, com todas as colunas do cadastro. As colunas calculadas (situação, etapa, dias de atraso) são recalculadas pelo portal |
+| Histórico | Histórico de alterações de cada pedido (antes → depois). A **promessa original** de cada pedido é a primeira previsão de entrega registrada nele |
+| Registros excluídos | Pedidos excluídos, com os dados que tinham no momento da exclusão (recuperados do histórico), prontos para restaurar |
+| Transferências | Vínculos de Transferência Virtual |
+| Agendamento | Portais e contatos. **Logins e senhas nunca são importados** |
+| Atualizações locais e Relatório | Apenas conferência (não são gravadas) |
+
+Se a base já tiver pedidos, o portal baixa um backup `.json` dela antes de importar. O arquivo também é aceito pelo botão **Importar planilha** (o portal reconhece o relatório sozinho).
+O relatório gerado pelo portal novo também pode ser importado, o que serve para levar a base de um navegador para outro.
+
+> **Atenção ao publicar no GitHub:** a pasta `basededados/` e qualquer relatório `.xlsx` ou backup `.json` contêm pedidos, clientes e notas fiscais. **Nunca envie esses arquivos para o repositório**, que é público. Envie só os arquivos do site (seção 3).
+
+### 5.2 Pelo backup JSON (com Transferências Virtuais)
 
 O botão “Exportar backup” do portal antigo leva pedidos e alterações, mas **não** leva o vínculo das
 Transferências Virtuais. Para levar tudo, abra o portal antigo no Chrome, pressione `F12`, abra a aba **Console**,
@@ -104,6 +133,7 @@ Depois, no portal novo, use **⚙ Dados e sincronização → Importar backup** 
 
 - O GitHub Pages gratuito exige **repositório público**. Por isso o código **não contém nenhum pedido, cliente ou credencial**:
   os dados entram depois, pela tela, e ficam no navegador ou no seu Google Drive.
+- Não publique a pasta `basededados/` nem relatórios e backups: eles contêm a base de pedidos.
 - Logins e senhas de portais de clientes **não** são armazenados. Use um gerenciador de senhas da empresa.
 - A identificação do responsável é declarada, sem login, como no portal antigo.
 - No modo nuvem, só quem tem a **chave de acesso** lê ou grava os dados.
