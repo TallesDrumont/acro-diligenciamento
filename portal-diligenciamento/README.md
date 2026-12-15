@@ -2,8 +2,9 @@
 
 Portal web para o setor de diligenciamento: do pedido à entrega, com as prioridades à vista.
 Recriação gratuita do portal antigo (`acro-diligenciamento-gerencial.talles-drumont.chatgpt.site`),
-feita só com HTML, CSS e JavaScript puros. Não tem servidor pago, banco de dados pago,
-chave de API nem etapa de compilação.
+feita só com HTML, CSS e JavaScript puros. Não tem servidor pago nem etapa de compilação.
+Desde a versão 1.2 a base fica no banco gratuito do **Ecossistema ACRO** (Supabase), com a mesma entrada
+(e-mail e código) da equipe.
 
 ---
 
@@ -34,11 +35,24 @@ O botão **Painel PR** / **Painel RJ** do menu lateral alterna entre eles. Os do
 
 ## 2. Onde ficam os dados
 
-O portal funciona de dois modos:
+**Base compartilhada (padrão desde a versão 1.2).** Os pedidos de cada painel ficam no banco do Ecossistema ACRO
+(projeto Supabase `ecossistema-acro`), nas tabelas `diligenciamento_estado` e `diligenciamento_backups`, criadas por
+`supabase/diligenciamento.sql`. Elas não alteram nada do Ecossistema.
+
+- **Entrada:** o mesmo e-mail e código do Ecossistema ACRO. Como os dois portais ficam em `tallesdrumont.github.io`, quem já entrou no Ecossistema entra direto aqui.
+- **Quem acessa:** só perfis ativos com a área **diligenciamento** liberada. O banco confere a cada leitura e gravação; a chave pública em `js/config.js` sozinha não dá acesso a nada.
+- **Toda alteração fica gravada:** cada gravação vai para o banco e o histórico registra o nome de quem alterou.
+- **Duas pessoas ao mesmo tempo:** cada gravação confere a revisão. Se outra pessoa gravou antes, nada se perde: o portal avisa quem gravou e pede para clicar em **Atualizar pedidos**.
+- **Atualização automática:** a cada 45 segundos o portal confere se alguém gravou e atualiza a tela (se você estiver editando, ele só avisa).
+- **Cópias de segurança:** o banco guarda a versão anterior na primeira gravação de cada dia e antes de cada importação, por 60 dias. Elas aparecem em **⚙ Dados e sincronização → Cópias de segurança no banco**, com botão para baixar.
+- **Sem internet:** o portal mostra a última cópia guardada no navegador, sem permitir gravar, e volta sozinho quando a conexão retorna.
+- **Primeira entrada num navegador que tinha base local:** se a base compartilhada estiver vazia, o portal oferece enviar os pedidos salvos naquele navegador.
+
+Para voltar aos modos antigos, deixe `supabase.url` vazio em `js/config.js`:
 
 | Modo | Como funciona | Quando usar |
 |---|---|---|
-| **Local** (padrão) | Os dados ficam no próprio navegador (`localStorage`). Cada computador tem a sua base. | Uso individual ou testes. Faça backup diário em “Exportar backup”. |
+| **Local** | Os dados ficam no próprio navegador (`localStorage`). Cada computador tem a sua base. | Uso individual ou testes. Faça backup diário em “Exportar backup”. |
 | **Nuvem gratuita** | Os dados ficam em um arquivo JSON no **seu Google Drive**, gravado por um script do Google Apps Script (gratuito e sem cartão). Todos os computadores veem a mesma base. | Uso pela equipe. A configuração leva cerca de 10 minutos e está na [Parte 2 do guia](docs/PUBLICACAO.md#parte-2--sincronização-gratuita-entre-computadores-google-apps-script). |
 
 No modo nuvem, cada gravação confere a versão da base. Se outra pessoa salvou antes de você,
@@ -54,7 +68,8 @@ pr.html               Atalho para o Painel PR (mesma página, base própria)
 css/style.css         Identidade visual ACRO, layout responsivo e regras de impressão
 js/config.js          ← ARQUIVO DE AJUSTES: vendedores, bases, situações, colunas, logotipo, URL da nuvem e painéis RJ/PR
 js/core.js            Regras de negócio puras: datas, classificação, atraso, prioridade, alertas
-js/store.js           Gravação local e na nuvem, revisão, histórico e responsável declarado
+js/store.js           Gravação (base compartilhada, local ou Apps Script), revisão, histórico e responsável
+js/shared-store.js    Base compartilhada: entrada com o login do Ecossistema ACRO, leitura, cópias de segurança
 js/app.js             Telas: indicadores, funil, pedidos, serviços, qualidade e base de 28 colunas
 js/detail.js          Ficha do pedido (6 etapas), histórico e Transferência Virtual
 js/forms.js           Novo pedido, edição, justificativa, exclusão/restauração e alertas
@@ -64,7 +79,9 @@ js/report-import.js   Leitura do Relatório completo (.xlsx do portal antigo ou 
 js/data-tools.js      Backup, importação de backup antigo, planilha Excel e sincronização
 js/main.js            Inicialização e eventos
 data/agendamento.js   Lista inicial de agendamento (sem credenciais nem dados pessoais)
-apps-script/Code.gs   Script gratuito do Google para sincronizar entre computadores
+supabase/diligenciamento.sql  Tabelas e funções da base compartilhada (já aplicadas no projeto ecossistema-acro)
+assets/vendor/        Biblioteca supabase-js 2.45.4 (a mesma do Ecossistema ACRO, licença MIT)
+apps-script/Code.gs   Alternativa antiga: sincronização pelo Google Drive (não usada com a base compartilhada)
 assets/               Ícone e, se desejar, o logotipo (veja abaixo)
 docs/PUBLICACAO.md    Passo a passo de publicação e sincronização
 docs/ENTREGA.md       Funcionalidades recriadas, pendências, adaptações e divergências
@@ -134,6 +151,8 @@ Depois, no portal novo, use **⚙ Dados e sincronização → Importar backup** 
 - O GitHub Pages gratuito exige **repositório público**. Por isso o código **não contém nenhum pedido, cliente ou credencial**:
   os dados entram depois, pela tela, e ficam no navegador ou no seu Google Drive.
 - Não publique a pasta `basededados/` nem relatórios e backups: eles contêm a base de pedidos.
+- Com a base compartilhada, os pedidos ficam no banco do Ecossistema ACRO e só são lidos depois da entrada com e-mail e código. Para dar ou tirar acesso, use a administração de usuários do Ecossistema ACRO (área **diligenciamento** do perfil).
+- Ao clicar em **Sair da conta**, a cópia da base guardada naquele navegador é apagada.
 - Logins e senhas de portais de clientes **não** são armazenados. Use um gerenciador de senhas da empresa.
 - A identificação do responsável é declarada, sem login, como no portal antigo.
 - No modo nuvem, só quem tem a **chave de acesso** lê ou grava os dados.

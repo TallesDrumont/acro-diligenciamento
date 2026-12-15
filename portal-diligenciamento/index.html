@@ -235,6 +235,19 @@
     <div id="detailBody" class="detail-body"></div>
   </dialog>
 
+  <!-- Entrada na base compartilhada (mesmo e-mail e código do Ecossistema ACRO) -->
+  <dialog id="loginDialog" class="login-dialog" aria-labelledby="loginTitle">
+    <div class="dialog-head"><h2 id="loginTitle">Entrar no Diligenciamento</h2><span id="loginPanel" class="login-panel"></span></div>
+    <form id="loginForm" class="login-body">
+      <p>Use o <strong>mesmo e-mail e código do Ecossistema ACRO</strong>. Assim todas as alterações ficam gravadas na base compartilhada, com o seu nome no histórico.</p>
+      <label class="block-label">E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label class="block-label">Código<input id="loginCode" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="new-order-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="primary-button" id="loginSubmit" type="submit">Entrar</button></div>
+      <p class="hint">Esqueceu o código ou não tem acesso? Fale com o administrador do Ecossistema ACRO.</p>
+    </form>
+  </dialog>
+
   <!-- Caixa genérica (alertas, histórico, lixeira, virtual, configurações, formulários) -->
   <dialog id="genericDialog" aria-labelledby="genericTitle">
     <div class="dialog-head"><h2 id="genericTitle"></h2><button class="quiet" id="genericClose" type="button">Fechar ×</button></div>
@@ -252,6 +265,7 @@
   <script src="data/agendamento.js"></script>
   <script src="js/core.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/shared-store.js"></script>
   <script src="js/app.js"></script>
   <script src="js/detail.js"></script>
   <script src="js/forms.js"></script>
