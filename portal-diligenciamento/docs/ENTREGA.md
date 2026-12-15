@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.1 (atualizada em 15/12/2026, veja a seção 6) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.2 (atualizada em 15/12/2026, veja as seções 6 e 7) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -108,8 +108,8 @@ Eles concentram as decisões de negócio do portal, e todos podem ser ajustados 
 | P3 | **Dados do Painel PR**: no portal antigo eles ficavam só no navegador de quem usava o painel (não havia nuvem no PR) | A migração precisa ser feita no computador da equipe PR | Exportar “Transferir dados entre endereços → Exportar dados locais” nesse computador e importar no Painel PR novo (README, seção 5) |
 | P4 | **Logins e senhas do Agendamento** não foram migrados | A equipe precisa de outro lugar para as credenciais | Usar um gerenciador de senhas corporativo |
 | P5 | **Dados pessoais do motorista** (nome, CPF, telefone e placa) foram retirados da lista pública de agendamento | Precisam ser cadastrados de novo, se ainda forem necessários | Cadastrar pela tela; ficam só no navegador ou no Drive |
-| P6 | **Sem login individual**: o responsável é declarado, como no antigo | O histórico depende da identificação feita por cada pessoa | Se o login individual for exigido, será preciso um serviço com autenticação, por exemplo o plano gratuito do Firebase Authentication. Isso fica para uma versão futura |
-| P7 | **Modo local** não compartilha dados entre computadores | Cada navegador tem a sua base | Ativar a sincronização gratuita (PUBLICACAO.md, Parte 2) |
+| P6 | ~~Sem login individual~~ **Resolvido na versão 1.2** | A entrada usa o login do Ecossistema ACRO e o histórico registra o usuário conectado | — |
+| P7 | ~~Modo local não compartilha dados entre computadores~~ **Resolvido na versão 1.2** | A base fica no banco do Ecossistema ACRO e todos os computadores veem a mesma | — |
 | P8 | **Funções que precisam de internet**: Excel (biblioteca SheetJS) e o modo nuvem | Sem internet, a geração e a importação de Excel ficam indisponíveis | O restante funciona offline |
 | P9 | O **Apps Script** não pôde ser executado neste ambiente de desenvolvimento | O fluxo de nuvem foi validado só em código e lógica; o modo local foi testado de ponta a ponta | Fazer o teste da Parte 2 do guia ao publicar |
 | P10 | Quem recebe a URL do App da Web e a chave tem acesso total aos dados | É o mesmo nível de proteção do portal antigo, que era público | Trocar a `ACCESS_KEY` sempre que alguém sair da equipe |
@@ -156,4 +156,41 @@ menu no celular · nenhum erro no console.
 | Mesclar o mesmo relatório sobre a base já importada | 0 pedidos novos, 0 alterados e nenhum evento duplicado |
 | Painel PR recebendo o relatório do RJ | Aviso exibido; nada alterado ao cancelar |
 | Telas (dashboard, pedidos, ficha, histórico, serviços, agendamento, qualidade, excluídos, alertas) no computador e no celular | Sem erros no console |
+
+---
+
+## 7. Versão 1.2 — base compartilhada com o login do Ecossistema ACRO (15/12/2026)
+
+**Problema relatado:** a base importada num computador não aparecia em outro. Na versão 1.1 o portal trabalhava em modo local, e cada navegador guardava a própria base.
+
+**Solução:** a base passou para o banco do Ecossistema ACRO (Supabase, projeto `ecossistema-acro`, plano gratuito), que já tinha os 9 perfis da equipe com a área **diligenciamento** liberada.
+
+| Item | Como ficou |
+|---|---|
+| Onde ficam os dados | Tabelas `diligenciamento_estado` (uma linha por painel, RJ e PR) e `diligenciamento_backups`, criadas por `supabase/diligenciamento.sql`. Nada do Ecossistema foi alterado |
+| Entrada | Mesmo e-mail e código do Ecossistema ACRO; sessão compartilhada entre os dois portais |
+| Permissão | Funções `dil_carregar`, `dil_salvar`, `dil_revisao`, `dil_backups` e `dil_backup`, que exigem login e a área diligenciamento. As tabelas não podem ser lidas diretamente |
+| Gravação simultânea | Controle de revisão no banco, com uma gravação por vez por painel; conflito avisa quem gravou |
+| Histórico | O responsável é o usuário conectado (não é mais declarado) |
+| Cópias de segurança | Primeira gravação do dia e toda importação, mantidas por 60 dias, com download pela tela |
+| Migração | Na primeira entrada, se a base compartilhada estiver vazia, o portal oferece enviar a base salva naquele navegador |
+| Sem internet | Mostra a última cópia do navegador, sem gravar, e reconecta sozinho |
+| Registro de acesso | Cada entrada é registrada em `acessos_log` do Ecossistema, na área `diligenciamento` |
+
+**Testes**
+
+| Teste | Resultado |
+|---|---|
+| Funções no banco real (13 verificações, todas desfeitas ao final): sem login, base vazia, gravação, conflito de revisão, cópia diária, cópia de importação, leitura, lista e download de cópias, painel inválido, estrutura inválida | Aprovado |
+| Acesso sem login, pela API pública | Recusado (401) para as funções e para as tabelas |
+| Corpo de 2,9 MB enviado à API | Aceito pelo servidor (sem limite de tamanho atingido) |
+| Dois computadores (com o banco simulado): A envia a base local (228 pedidos), B entra com outro usuário e vê a mesma base | Aprovado |
+| B altera um pedido pela tela de edição; o histórico registra o nome de B | Aprovado |
+| A recebe a alteração de B sem recarregar | Aprovado |
+| A tenta gravar com a revisão antiga | Recusado com aviso de quem gravou; nada perdido |
+| Importação do relatório completo na base compartilhada | Aprovado, com cópia de segurança no banco |
+| Usuário sem a área diligenciamento | Entrada recusada com aviso |
+| Sem internet e volta da conexão | Somente leitura; reconexão automática |
+| Sair da conta | Apaga a cópia do navegador e preserva a base local antiga |
+| Celular | Aprovado |
 
