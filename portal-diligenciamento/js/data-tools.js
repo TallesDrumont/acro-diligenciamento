@@ -2,6 +2,7 @@
  * ACRO | Diligenciamento — Dados e sincronização
  * ---------------------------------------------------------------------
  * - Backup/restauração em JSON (formato novo e formato do portal antigo)
+ * - Importação do Relatório completo (.xlsx do portal antigo ou do novo)
  * - Importação da planilha Excel (aba Diligenciamento, cabeçalho linha 8)
  * - Modelo de planilha vazio
  * - Configuração da sincronização gratuita (Google Apps Script)
@@ -15,6 +16,15 @@ function openSettings() {
       <h3>Situação atual</h3>
       <p><strong>${esc(CFG.panelLabel)}</strong> · <strong>${Store.mode === 'cloud' ? 'Modo nuvem (Google Drive)' : 'Modo local (somente este navegador)'}</strong> · ${s.orders.length} pedidos ativos · ${s.trash.length} excluídos · revisão ${s.revision}${s.updatedAt ? ' · última gravação ' + esc(stamp(s.updatedAt)) : ''}</p>
       ${Store.offline ? `<p class="new-order-error">Nuvem indisponível: ${esc(Store.lastError || '')}. Exibindo a última cópia local (somente leitura).</p>` : ''}
+    </section>
+    <section class="settings-block settings-highlight">
+      <h3>Atualizar pela base do portal antigo</h3>
+      <p>Use o <b>Relatório completo</b> (“ACRO-relatorio-completo-….xlsx”, botão “Baixar relatório Excel” do portal antigo ou deste portal). Ele traz pedidos, histórico, pedidos excluídos, Transferências Virtuais e Agendamento de Entrega. A promessa original de cada pedido é recuperada do histórico.</p>
+      <div class="dialog-actions left"><button class="primary-button" id="importReport" type="button">Importar relatório completo</button></div>
+      <label class="block-label">Ao importar
+        <select id="reportMode"><option value="replace">Substituir: a base deste painel passa a ser a do relatório</option><option value="merge">Mesclar: atualiza os pedidos do relatório e mantém os que só existem aqui</option></select>
+      </label>
+      <p class="hint">Antes de alterar uma base que já tem pedidos, o portal baixa automaticamente um backup (.json) da base atual. Logins e senhas nunca são importados.</p>
     </section>
     <section class="settings-block">
       <h3>Backup</h3>
@@ -39,12 +49,15 @@ function openSettings() {
     </section>
     <p id="settingsMessage" class="scope" role="status"></p>
     <input type="file" id="backupFile" accept=".json,application/json" hidden>
-    <input type="file" id="excelFile" accept=".xlsx,.xlsm,.xls,.csv" hidden>`, { wide: true });
+    <input type="file" id="excelFile" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+    <input type="file" id="reportFile" accept=".xlsx,.xlsm,.xls" hidden>`, { wide: true });
 
   const msg = (text, error = false) => { $('settingsMessage').textContent = text; $('settingsMessage').classList.toggle('error-text', error); };
   $('exportBackup').onclick = exportBackup;
   $('importBackup').onclick = () => $('backupFile').click();
   $('importExcel').onclick = () => $('excelFile').click();
+  $('importReport').onclick = () => $('reportFile').click();
+  $('reportFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { msg('Lendo relatório…'); msg(await importReportFile(f, $('reportMode').value)); afterDataChange(); } catch (error) { msg(error.message, true); } };
   $('downloadTemplate').onclick = downloadTemplate;
   $('backupFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { msg(await importBackupFile(f)); afterDataChange(); } catch (error) { msg(error.message, true); } };
   $('excelFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { msg('Lendo planilha…'); msg(await importExcelFile(f, $('excelMode').value)); afterDataChange(); } catch (error) { msg(error.message, true); } };
@@ -116,6 +129,8 @@ async function importBackupFile(file) {
 async function importExcelFile(file, mode) {
   const XLSX = await loadXLSX();
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+  // Relatório completo escolhido por engano aqui: usa a importação própria dele.
+  if (!wb.SheetNames.some(n => norm(n) === norm(CFG.sheetName)) && isReportWorkbook(XLSX, wb)) return importReportWorkbook(XLSX, wb, file.name, mode);
   const sheetName = wb.SheetNames.find(n => norm(n) === norm(CFG.sheetName)) || wb.SheetNames[0];
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: '' });
   // Localiza a linha de cabeçalho (padrão: linha 8; aceita variações).
@@ -173,4 +188,68 @@ async function downloadTemplate() {
     XLSX.utils.book_append_sheet(wb, ws, CFG.sheetName);
     XLSX.writeFile(wb, 'ACRO-modelo-diligenciamento.xlsx');
   } catch (error) { alert(error.message); }
+}
+
+/* ---------- Relatório completo (.xlsx) ---------- */
+function isReportWorkbook(XLSX, wb) {
+  const name = wb.SheetNames.find(n => norm(n) === 'PEDIDOS');
+  if (!name) return false;
+  const header = (XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' })[0] || []).map(norm);
+  return header.includes(norm('Identificador do registro'));
+}
+
+async function importReportFile(file, mode) {
+  if (file.size > 40_000_000) throw Error('Arquivo muito grande para um relatório do portal.');
+  const XLSX = await loadXLSX();
+  let wb;
+  try { wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false }); }
+  catch { throw Error('Não foi possível ler o arquivo. Use o .xlsx gerado pelo botão “Baixar relatório Excel”.'); }
+  return importReportWorkbook(XLSX, wb, file.name, mode);
+}
+
+async function importReportWorkbook(XLSX, wb, fileName, mode) {
+  const sheets = Object.fromEntries(wb.SheetNames.map(n => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' })]));
+  const { state: incoming, summary, warnings } = buildStateFromReport(sheets);
+
+  // O relatório parece ser de outra filial?
+  const prShare = (summary.bases.PR || 0) / summary.orders;
+  if ((CFG.panel === 'PR' && prShare < 0.5) || (CFG.panel !== 'PR' && prShare > 0.5)) {
+    const bases = Object.entries(summary.bases).map(([b, n]) => `${b}: ${n}`).join(' · ');
+    if (!confirm(`Os pedidos deste relatório parecem ser de outro painel (bases ${bases}), mas você está no ${CFG.panelLabel}.\n\nImportar mesmo assim para o ${CFG.panelLabel}?`)) return 'Importação cancelada. Nada foi alterado.';
+  }
+
+  const current = Store.state;
+  const when = summary.generatedAt ? ' gerado em ' + stamp(summary.generatedAt) : '';
+  const lines = [
+    `Relatório completo do ${summary.source}${when}:`,
+    `• ${summary.orders} pedidos ativos (${Object.entries(summary.bases).map(([b, n]) => `${b} ${n}`).join(', ')})`,
+    `• ${summary.history} eventos de histórico · ${summary.trash} pedidos excluídos`,
+    `• ${summary.flows} Transferências Virtuais · ${summary.schedule} linhas de agendamento`,
+    `• ${summary.recoveredPromises} promessas originais recuperadas do histórico`,
+    '',
+    mode === 'merge' ? `Modo: MESCLAR com a base atual (${current.orders.length} pedidos).` : `Modo: SUBSTITUIR a base atual (${current.orders.length} pedidos ativos e ${current.trash.length} excluídos).`
+  ];
+  if (warnings.length) lines.push('', 'Avisos:', ...warnings.slice(0, 6).map(w => '• ' + w));
+  const hasData = current.orders.length || current.trash.length;
+  if (hasData) lines.push('', 'Um backup da base atual será baixado antes da importação.');
+  if (!confirm(lines.join('\n') + '\n\nContinuar?')) return 'Importação cancelada. Nada foi alterado.';
+  if (hasData) exportBackup();
+
+  const description = `Relatório completo ${fileName} (${summary.source}${when}): ${summary.orders} pedidos, ${mode === 'merge' ? 'mescla' : 'substituição'}`;
+  let result = `${summary.orders} pedidos, ${summary.history} eventos de histórico, ${summary.trash} excluídos, ${summary.flows} Transferências Virtuais e ${summary.schedule} linhas de agendamento importados do ${summary.source}.`;
+  if (mode === 'merge') {
+    let merged;
+    await Store.commit(draft => {
+      merged = mergeReportState(draft, incoming);
+      Object.assign(draft, { orders: merged.state.orders, transferFlows: merged.state.transferFlows, schedule: merged.state.schedule, trash: merged.state.trash, history: merged.state.history });
+    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }]);
+    result = `Relatório mesclado: ${merged.added} pedidos novos e ${merged.updated} atualizados. Base com ${Store.state.orders.length} pedidos ativos.`;
+  } else {
+    await Store.commit(draft => {
+      draft.orders = incoming.orders; draft.transferFlows = incoming.transferFlows;
+      if (incoming.schedule) draft.schedule = incoming.schedule;
+      draft.trash = incoming.trash; draft.history = incoming.history;
+    }, [{ orderId: '', kind: 'imported', changes: { base: { before: '', after: description } } }]);
+  }
+  return result + (warnings.length ? ' Avisos: ' + warnings.join(' ') : '');
 }

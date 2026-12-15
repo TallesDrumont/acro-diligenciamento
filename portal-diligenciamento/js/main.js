@@ -100,7 +100,7 @@ async function init() {
   const initial = (location.hash || '').replace(/^#\/?/, '');
   setTab(TAB_TITLES[initial] && (initial !== 'schedule' || CFG.showSchedule) ? initial : 'orders');
   if (Store.offline) notice('Não foi possível conectar à nuvem. Exibindo a última cópia local; alterações ficam bloqueadas até reconectar.', 'error');
-  else if (!Store.state.orders.length) notice('Base vazia. Abra “⚙ Dados e sincronização” para importar o backup do portal antigo ou a planilha Excel, ou cadastre em “+ Novo pedido”.');
+  else if (!Store.state.orders.length) notice('Base vazia. Abra “⚙ Dados e sincronização” e importe o relatório completo do portal antigo (ACRO-relatorio-completo-….xlsx), um backup ou a planilha Excel, ou cadastre em “+ Novo pedido”.');
 }
 
 document.addEventListener('DOMContentLoaded', init);
