@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.5 (atualizada em 16/12/2026, veja as seções 6 a 10) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.6 (atualizada em 16/12/2026, veja as seções 6 a 11) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -228,4 +228,17 @@ A coluna de filtros da direita (versão 1.3) virou uma **faixa logo abaixo do Re
 - Mostradores e filtros continuam ocultos nas telas Serviços e Agendamento de Entrega.
 - Conferido em 1920, 1440, 1280, 1024, 800 e 390 pixels de largura, sem erros no console.
 - O estilo e os scripts agora são chamados com o número da versão (`css/style.css?v=1.5`, `js/app.js?v=1.5` etc.). Assim o navegador não mistura a página nova com um estilo antigo guardado em cache. **A cada nova versão, troque esse número em `index.html`.**
+
+---
+
+## 11. Versão 1.6 — Carteira sem a coluna "Justificativa do atraso" (16/12/2026)
+
+A tabela da **Carteira** (tela Pedidos) deixou de mostrar a coluna **Justificativa do atraso** e passou a ter 12 colunas. Nenhum dado foi apagado: a justificativa continua gravada no pedido e aparece:
+
+- na **ficha do pedido**, etapa **Entrega**, em "Motivos do atraso". Quando o pedido está atrasado e sem justificativa, aparece **Justificativa pendente** em vermelho;
+- no botão **Registrar justificativa** / **Editar justificativa**, logo abaixo da etapa Entrega. Ele abre a mesma janela de antes (motivo e categoria do atraso). Ao salvar, a ficha se atualiza na hora;
+- no atalho **Atrasos sem justificativa**, que continua filtrando a Carteira;
+- na exportação CSV e no relatório Excel, que mantêm a coluna.
+
+A tabela **Prioridades de diligenciamento** do Dashboard continua com a coluna. Estilo e scripts passaram a ser chamados com `?v=1.6`.
 
