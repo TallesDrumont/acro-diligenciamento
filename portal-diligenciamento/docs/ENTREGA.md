@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.4 (atualizada em 15/12/2026, veja as seções 6 a 9) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.5 (atualizada em 16/12/2026, veja as seções 6 a 10) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -216,4 +216,15 @@ Os mostradores do **Resumo da operação** trocaram de lugar com os **filtros**:
 
 A lista **ATRASO** (ficha do pedido → Entrega, e a janela de justificativa de atraso) ganhou quatro opções: **DILIGENCIAMENTO**, **EXPEDIÇÃO SP**, **EXPEDIÇÃO RJ** e **TRANSPORTE**.
 As oito categorias anteriores continuam iguais, inclusive **EXPEDIÇÃO**, que já está gravada em pedidos da base. A lista fica em `js/config.js` (`delayCategories`).
+
+---
+
+## 10. Versão 1.5 — filtros logo abaixo do resumo da operação (16/12/2026)
+
+A coluna de filtros da direita (versão 1.3) virou uma **faixa logo abaixo do Resumo da operação**. A ordem das telas agora é: mostradores, filtros e o conteúdo (funil, pedidos ou qualidade), todos com a largura inteira da página.
+
+- Na tela larga os filtros ficam em duas linhas de quatro colunas: busca (ocupando duas colunas), base e vendedor; cliente, referência, situação e **Limpar filtros**. O atalho **Atrasos sem justificativa** fica no rodapé da faixa.
+- Em telas menores os filtros passam para três, duas e, no celular, uma coluna.
+- Mostradores e filtros continuam ocultos nas telas Serviços e Agendamento de Entrega.
+- Conferido em 1920, 1440, 1280, 1024, 800 e 390 pixels de largura, sem erros no console.
 
