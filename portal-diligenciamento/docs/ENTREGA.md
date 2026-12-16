@@ -227,4 +227,5 @@ A coluna de filtros da direita (versão 1.3) virou uma **faixa logo abaixo do Re
 - Em telas menores os filtros passam para três, duas e, no celular, uma coluna.
 - Mostradores e filtros continuam ocultos nas telas Serviços e Agendamento de Entrega.
 - Conferido em 1920, 1440, 1280, 1024, 800 e 390 pixels de largura, sem erros no console.
+- O estilo e os scripts agora são chamados com o número da versão (`css/style.css?v=1.5`, `js/app.js?v=1.5` etc.). Assim o navegador não mistura a página nova com um estilo antigo guardado em cache. **A cada nova versão, troque esse número em `index.html`.**
 
