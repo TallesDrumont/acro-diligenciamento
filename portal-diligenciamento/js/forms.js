@@ -240,6 +240,7 @@ function openReason(id) {
       await Store.commit(draft => { const i = draft.orders.findIndex(x => x.id === id); draft.orders[i] = after; }, [{ orderId: id, kind: 'updated', changes: changesBetween(before, after) }]);
     } catch (error) { $('saveReason').disabled = false; return fail(error.message + ' Seu texto continua nesta caixa.'); }
     closeDialog(); update();
+    if ($('detail').open && detailId === id) showDetail(id, Math.max(0, journeySteps(classify(findOrder(id), $('asof').value)).findIndex(s => s.fields?.includes('reason'))));
     notice(App.onlyMissingReasons ? 'Justificativa salva. O pedido saiu da lista de atrasos sem justificativa.' : 'Justificativa salva e atualizada no painel.');
   };
 }

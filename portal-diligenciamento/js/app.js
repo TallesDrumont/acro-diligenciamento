@@ -156,10 +156,12 @@ function cardHTML(o) {
     ${duplicates.has(o.pv) ? '<span class="card-duplicate">PV repetido</span>' : ''}</button>`;
 }
 
-/* ---------- Tabela operacional de pedidos ---------- */
-function orderTable(items) {
+/* ---------- Tabela operacional de pedidos ----------
+   reason: false oculta a coluna "Justificativa do atraso" (Carteira, v1.6).
+   A justificativa continua na ficha do pedido, etapa Entrega. */
+function orderTable(items, { reason = true } = {}) {
   if (!items.length) return '<div class="empty">Nenhum pedido encontrado para os filtros selecionados.</div>';
-  return `<div class="table-wrap"><table class="operational-table"><thead><tr><th>PV</th><th>Cliente / vendedor</th><th>Início do processo</th><th>Previsão atual</th><th>Fim da inspeção</th><th>Aprovação cliente</th><th>Situação</th><th>OC de compras</th><th>Base</th><th>Transferência OS</th><th>Transferência Virtual</th><th>Justificativa do atraso</th><th>Acompanhamento</th></tr></thead><tbody>${items.map(o => `<tr>
+  return `<div class="table-wrap"><table class="operational-table"><thead><tr><th>PV</th><th>Cliente / vendedor</th><th>Início do processo</th><th>Previsão atual</th><th>Fim da inspeção</th><th>Aprovação cliente</th><th>Situação</th><th>OC de compras</th><th>Base</th><th>Transferência OS</th><th>Transferência Virtual</th>${reason ? '<th>Justificativa do atraso</th>' : ''}<th>Acompanhamento</th></tr></thead><tbody>${items.map(o => `<tr>
     <td><button class="pv-link" data-id="${esc(o.id)}">${esc(o.pv || 'Sem PV')}</button>${duplicates.has(o.pv) ? '<small>PV repetido</small>' : ''}</td>
     <td>${esc(o.client || 'Não informado')}${o.orderType ? `<small>${esc(o.orderType)}</small>` : ''}<small>${esc(o.seller || 'Sem vendedor')}</small><small>PO: ${esc(o.po || '—')}</small></td>
     <td>${esc(date(o.start))}</td>
@@ -171,7 +173,7 @@ function orderTable(items) {
     <td>${esc(o.base || '—')}</td>
     <td>${referenceValue(o, 'os')}</td>
     <td>${o.virtualTransfer === 'SIM' ? referenceValue(o, 'virtualOs') : esc(o.virtualTransfer || '—')}</td>
-    ${reasonCell(o)}
+    ${reason ? reasonCell(o) : ''}
     <td><button class="quiet small" data-id="${esc(o.id)}">Ver detalhes</button> <button type="button" class="quiet small delete-order" data-delete-order="${esc(o.id)}" aria-label="Excluir pedido ${esc(o.pv || 'sem PV')}">Excluir</button></td>
   </tr>`).join('')}</tbody></table></div>`;
 }
@@ -196,7 +198,7 @@ function sortedOrders() {
 function renderOrders() {
   const total = Math.max(1, Math.ceil(App.filtered.length / App.pageSize));
   App.page = Math.min(App.page, total);
-  $('orderTable').innerHTML = orderTable(sortedOrders().slice((App.page - 1) * App.pageSize, App.page * App.pageSize));
+  $('orderTable').innerHTML = orderTable(sortedOrders().slice((App.page - 1) * App.pageSize, App.page * App.pageSize), { reason: false });
   $('pageInfo').textContent = `Página ${App.page} de ${total} · ${App.filtered.length} registros`;
   $('prev').disabled = App.page === 1; $('next').disabled = App.page === total;
 }

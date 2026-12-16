@@ -44,6 +44,12 @@ function servicesDetail(items) {
     : '<p class="no-milestones">A base não contém datas específicas de início e fim da produção para este pedido. Consulte o status original e confirme os marcos com a operação.</p>';
 }
 
+/* Justificativa na ficha (a coluna saiu da Carteira na v1.6) */
+function reasonDetail(o) {
+  if (hasReason(o)) return `<span class="pre">${esc(o.reason)}</span>`;
+  return hasDelay(o) ? '<span class="missing-reason">Justificativa pendente</span>' : '—';
+}
+
 function showDetail(id, selected = 0) {
   const original = findOrder(id);
   if (!original) return;
@@ -67,7 +73,8 @@ function showDetail(id, selected = 0) {
     <nav class="journey-nav" aria-label="Etapas do pedido">${steps.map((s, i) => `<a href="#step-${i}" class="${s.tone}">${i + 1}. ${esc(s.name)}</a>`).join('')}</nav>
     <div class="stage-sections">${steps.map((s, i) => `<section id="step-${i}" class="stage-section">
       <header><div><span class="step-number">${i + 1}</span><h3>${esc(s.name)}</h3></div><span class="stage-label ${s.tone}">${esc(s.label)}</span></header>
-      ${s.transfer ? transferStageDetail(o) : `<div class="stage-fields">${s.fields.map(k => cell(label(k), k === 'reason' ? `<span class="pre">${esc(o.reason || '—')}</span>` : referenceValue(o, k))).join('')}</div>`}
+      ${s.transfer ? transferStageDetail(o) : `<div class="stage-fields">${s.fields.map(k => cell(label(k), k === 'reason' ? reasonDetail(o) : referenceValue(o, k))).join('')}</div>`}
+      ${s.fields?.includes('reason') ? `<div class="stage-actions"><button type="button" class="quiet small" data-reason-id="${esc(o.id)}">${hasReason(o) ? 'Editar justificativa' : 'Registrar justificativa'}</button></div>` : ''}
       ${s.services ? servicesDetail(s.services) : ''}</section>`).join('')}</div>
     <p class="detail-footnote">Origem: ${o.origin === 'planilha' ? 'planilha Diligenciamento, linha ' + esc(o.row) : 'cadastro no portal'}. Campos sem registro não comprovam pendência nem conclusão. Nova base operacional iniciada em ${date(CFG.baseStart)}.</p>`;
   $('orderHistory').onclick = () => showHistory(id);
