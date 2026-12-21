@@ -59,7 +59,9 @@ window.ACRO_CONFIG = {
 
   /* Categorias do campo ATRASO (ficha do pedido → Entrega, e justificativa de atraso).
    * DILIGENCIAMENTO, EXPEDIÇÃO SP, EXPEDIÇÃO RJ e TRANSPORTE incluídas em 15/12/2026. */
-  delayCategories: ['COMPRAS', 'AGENDAMENTO', 'ESTOQUE', 'PRODUÇÃO', 'COMERCIAL', 'TRANSFERÊNCIA', 'CLIENTE', 'EXPEDIÇÃO', 'DILIGENCIAMENTO', 'EXPEDIÇÃO SP', 'EXPEDIÇÃO RJ', 'TRANSPORTE'],
+  // v1.7: saíram PRODUÇÃO e EXPEDIÇÃO; entraram PRODUÇÃO RJ e PRODUÇÃO SP.
+  // Pedidos que já tinham uma opção retirada mantêm o valor, exibido como "(opção antiga)".
+  delayCategories: ['COMPRAS', 'AGENDAMENTO', 'ESTOQUE', 'PRODUÇÃO RJ', 'PRODUÇÃO SP', 'COMERCIAL', 'TRANSFERÊNCIA', 'CLIENTE', 'DILIGENCIAMENTO', 'EXPEDIÇÃO SP', 'EXPEDIÇÃO RJ', 'TRANSPORTE'],
 
   /* Destino das transferências (aparece em "PREVISTO PARA ESTAR NO …"). */
   destination: 'RIO',

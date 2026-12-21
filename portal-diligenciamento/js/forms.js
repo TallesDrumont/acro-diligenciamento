@@ -10,9 +10,9 @@
 let editSession = null;
 
 /* ---------- Componentes de formulário ---------- */
-function selectHTML(name, options, value, { blank = '', keepUnknown = true, disabled = false } = {}) {
+function selectHTML(name, options, value, { blank = '', keepUnknown = true, disabled = false, unknownLabel = 'valor atual' } = {}) {
   const list = [...options];
-  const extra = keepUnknown && value && !list.includes(value) ? `<option value="${esc(value)}" selected>${esc(value)} (valor atual)</option>` : '';
+  const extra = keepUnknown && value && !list.includes(value) ? `<option value="${esc(value)}" selected>${esc(value)} (${esc(unknownLabel)})</option>` : '';
   return `<select name="${name}" ${disabled ? 'disabled' : ''}>${blank !== null ? `<option value="" ${!value ? 'selected' : ''}>${esc(blank)}</option>` : ''}${extra}${list.map(v => `<option value="${esc(v)}" ${value === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
 }
 
@@ -25,7 +25,7 @@ function editField(o, key) {
     const locked = ['FINALIZADO', 'FATURADO'].includes(norm(value));
     input = selectHTML('status', statuses, value, { blank: null, disabled: locked }) + (locked ? `<input type="hidden" name="status" value="${esc(value)}">` : '');
   } else if (key === 'orderType') input = selectHTML(key, ['PRODUTO', 'SERVIÇO'], value, { blank: 'Não informado' });
-  else if (key === 'delayCategory') input = selectHTML(key, CFG.delayCategories, value, { blank: 'Selecione' });
+  else if (key === 'delayCategory') input = selectHTML(key, CFG.delayCategories, value, { blank: 'Selecione', unknownLabel: 'opção antiga' });
   else if (key === 'virtualTransfer') input = selectHTML(key, ['SIM', 'NÃO'], value, { blank: 'Não informado (cadastro anterior)' });
   else if (key === 'returnInvoice') input = selectHTML(key, ['SIM', 'NÃO'], value, { blank: 'Não informado' });
   else if (key === 'seller') input = selectHTML(key, CFG.sellers, value, { blank: 'Selecione o vendedor' });
@@ -220,7 +220,7 @@ function openReason(id) {
   openDialog(`Justificativa do atraso · PV ${o.pv || 'sem PV'}`, `<form id="reasonForm"><p>${esc(o.client || 'Sem cliente')} · ${esc(o.status || 'Sem status')} · Previsão: ${esc(date(o.due))}</p>
     <label for="reasonText" class="block-label">Motivo e tratativa do atraso</label>
     <textarea id="reasonText" rows="7" maxlength="3000" required placeholder="Descreva o motivo do atraso, a ação combinada e a previsão de retorno.">${esc(o.reason)}</textarea>
-    <label class="block-label">Categoria do atraso ${selectHTML('delayCategory', CFG.delayCategories, o.delayCategory, { blank: 'Selecione' })}</label>
+    <label class="block-label">Categoria do atraso ${selectHTML('delayCategory', CFG.delayCategories, o.delayCategory, { blank: 'Selecione', unknownLabel: 'opção antiga' })}</label>
     <div class="reason-help"><span>Até 3.000 caracteres</span><span id="reasonLength">${(o.reason || '').length}/3000</span></div>
     <p class="local-save-note">A atualização aparece na lista, na ficha do pedido e na exportação.</p>
     <p id="reasonError" class="new-order-error" role="alert" hidden></p>
