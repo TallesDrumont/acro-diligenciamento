@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.6 (atualizada em 16/12/2026, veja as seções 6 a 11) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.7 (atualizada em 21/12/2026, veja as seções 6 a 12) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -241,4 +241,19 @@ A tabela da **Carteira** (tela Pedidos) deixou de mostrar a coluna **Justificati
 - na exportação CSV e no relatório Excel, que mantêm a coluna.
 
 A tabela **Prioridades de diligenciamento** do Dashboard continua com a coluna. Estilo e scripts passaram a ser chamados com `?v=1.6`.
+
+---
+
+## 12. Versão 1.7 — campo ATRASO: PRODUÇÃO RJ e PRODUÇÃO SP (21/12/2026)
+
+A lista do campo **ATRASO**, que aparece na ficha do pedido e na janela de justificativa, ficou assim:
+
+COMPRAS · AGENDAMENTO · ESTOQUE · **PRODUÇÃO RJ** · **PRODUÇÃO SP** · COMERCIAL · TRANSFERÊNCIA · CLIENTE · DILIGENCIAMENTO · EXPEDIÇÃO SP · EXPEDIÇÃO RJ · TRANSPORTE
+
+- **Saíram:** PRODUÇÃO e EXPEDIÇÃO.
+- **Entraram:** PRODUÇÃO RJ e PRODUÇÃO SP, no lugar da antiga PRODUÇÃO.
+
+**Pedidos que já usavam as opções retiradas:** nenhum dado foi alterado. Em 21/12/2026 o Painel RJ tinha 7 pedidos com PRODUÇÃO (PVs 367890, 368508, 370402, 370644, 370901, 370906, 371116) e 3 com EXPEDIÇÃO (PVs 368743, 369378, 370269). O Painel PR não tinha nenhum. Nesses pedidos o campo mostra o valor como **"PRODUÇÃO (opção antiga)"** ou **"EXPEDIÇÃO (opção antiga)"**. O valor continua gravado mesmo quando outro campo do pedido é salvo. Para reclassificar, basta escolher a nova opção (PRODUÇÃO RJ/SP ou EXPEDIÇÃO RJ/SP) e salvar. A troca fica registrada no histórico do pedido.
+
+A lista fica em `js/config.js` (`delayCategories`). Estilo e scripts passaram a ser chamados com `?v=1.7`.
 
