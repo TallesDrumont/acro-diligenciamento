@@ -4,19 +4,20 @@
  * Mesmos desenhos do Painel de Faturamento (trenó, pisca-pisca, neve,
  * bolas, pinheiros, presentes e gorro). Só enfeita: não lê nem grava pedidos.
  *
- * LIGA E DESLIGA SOZINHO: de 1º de dezembro a 6 de janeiro, todo ano.
+ * LIGA E DESLIGA SOZINHO: de 1º a 22 de dezembro, todo ano.
+ * No dia 23 entra o tema de Ano Novo (js/ano-novo.js).
  *   - Mudar o período: ajuste INICIO e FIM abaixo ('MM-DD').
  *   - Desligar já: troque ATIVO para false.
  *   - Ver fora de época: acrescente ?natal=1 ao endereço (?natal=0 esconde).
  * ===================================================================== */
 'use strict';
 (() => {
-const ATIVO = true, INICIO = '12-01', FIM = '01-06';
+const ATIVO = true, INICIO = '12-01', FIM = '12-22';
 
 const d = new Date(), hoje = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const forcar = new URLSearchParams(location.search).get('natal');
+const busca = new URLSearchParams(location.search), forcar = busca.get('natal');
 const naEpoca = INICIO <= FIM ? hoje >= INICIO && hoje <= FIM : hoje >= INICIO || hoje <= FIM;
-if (forcar === '0' || (forcar !== '1' && !(ATIVO && naEpoca))) return;
+if (busca.get('anonovo') === '1' || forcar === '0' || (forcar !== '1' && !(ATIVO && naEpoca))) return;
 
 const raiz = document.documentElement;
 raiz.classList.add('natal');
