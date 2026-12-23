@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.7 (atualizada em 21/12/2026, veja as seções 6 a 12) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.9 (atualizada em 23/12/2026, veja as seções 6 a 13; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -257,3 +257,14 @@ COMPRAS · AGENDAMENTO · ESTOQUE · **PRODUÇÃO RJ** · **PRODUÇÃO SP** · C
 
 A lista fica em `js/config.js` (`delayCategories`). Estilo e scripts passaram a ser chamados com `?v=1.7`.
 
+---
+
+## 13. Versão 1.9 — tema de Natal (23/12/2026)
+
+Mesmo padrão visual do Painel de Faturamento, nos painéis RJ e PR: cabeçalho em degradê com filete limão, trenó com rastro dourado, pisca-pisca, neve, bolas, gorro no logotipo, pinheiros, presentes e rodapé “Boas festas!”.
+
+- **Período:** aparece sozinho de 1º de dezembro a 6 de janeiro, todo ano. Fora disso, o portal fica com o layout normal.
+- **Pausar:** o botão “Boas festas!”, no topo, para ou retoma os movimentos. A escolha vale para aquele navegador. Se o computador estiver configurado para reduzir animações, o tema já abre parado.
+- **Desligar ou mudar as datas:** no início de `js/natal.js` (`ATIVO`, `INICIO` e `FIM`).
+- **Ver fora de época:** acrescente `?natal=1` ao endereço (no Painel PR, `&natal=1`).
+- **Arquivos:** `css/natal.css`, `js/natal.js` e as linhas que os chamam em `index.html`. O tema não lê nem grava pedidos.
