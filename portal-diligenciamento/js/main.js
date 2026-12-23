@@ -33,6 +33,7 @@ function bindEvents() {
   /* Barra de ferramentas */
   $('exportExcelReport').onclick = exportExcelReport;
   $('milestoneAlerts').onclick = showAlerts;
+  $('notifBell').onclick = openNotifications;
   $('recoverOrders').onclick = showTrash;
   $('identifyActor').onclick = identifyActor;
   $('openSettings').onclick = openSettings;
@@ -42,7 +43,7 @@ function bindEvents() {
     await Store.load();
     $('refreshOrders').disabled = false;
     if (Store.needsLogin) { showLogin(Store.loginError); return; }
-    afterDataChange();
+    afterDataChange(); Notif.sync();
     notice(Store.offline ? 'Não foi possível atualizar pela nuvem: ' + Store.lastError : 'Pedidos atualizados.', Store.offline ? 'error' : '');
   };
   $('generateManagement').onclick = generateManagement;
@@ -75,7 +76,7 @@ function bindEvents() {
   });
 
   window.addEventListener('beforeunload', e => { if (editSession?.dirty) { e.preventDefault(); e.returnValue = ''; } });
-  window.addEventListener('acro-saved', () => { $('storeStatus').textContent = Store.status; });
+  window.addEventListener('acro-saved', () => { $('storeStatus').textContent = Store.status; Notif.refresh(); });
   setInterval(() => { if (Store.state) $('milestoneAlerts').textContent = 'Alertas (' + milestoneAlerts(Store.state.orders).length + ')'; }, 60000);
 }
 
@@ -103,6 +104,7 @@ async function init() {
   const initial = (location.hash || '').replace(/^#\/?/, '');
   setTab(TAB_TITLES[initial] && (initial !== 'schedule' || CFG.showSchedule) ? initial : 'orders');
   if (Store.backend === 'supabase') { if (Store.needsLogin) showLogin(Store.loginError); else afterSharedLoad(); return; }
+  Notif.start();
   if (Store.offline) notice('Não foi possível conectar à nuvem. Exibindo a última cópia local; alterações ficam bloqueadas até reconectar.', 'error');
   else if (!Store.state.orders.length) notice('Base vazia. Abra “⚙ Dados e sincronização” e importe o relatório completo do portal antigo (ACRO-relatorio-completo-….xlsx), um backup ou a planilha Excel, ou cadastre em “+ Novo pedido”.');
 }

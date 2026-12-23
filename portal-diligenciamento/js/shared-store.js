@@ -21,6 +21,7 @@ const Shared = {
   client: null,
   user: null,
   profileName: '',
+  profileRole: '',
 
   enabled() { return !!(CFG.supabase && CFG.supabase.url && CFG.supabase.key); },
 
@@ -79,6 +80,7 @@ const Shared = {
       throw Object.assign(Error('Seu perfil não tem a área Diligenciamento liberada. Fale com o administrador do Ecossistema ACRO.'), { forbidden: true });
     this.user = user;
     this.profileName = data.nome || user.email;
+    this.profileRole = data.papel || '';
     return data;
   },
 
@@ -91,7 +93,7 @@ const Shared = {
 
   async signOut() {
     try { localStorage.removeItem(SHARED_CACHE_KEY); } catch { /* sem armazenamento */ }
-    this.user = null; this.profileName = '';
+    this.user = null; this.profileName = ''; this.profileRole = '';
     try { const sb = await this.init(); await sb.auth.signOut(); } catch { /* sessão já encerrada */ }
   },
 
@@ -161,6 +163,7 @@ async function afterSharedLoad() {
   refreshActorLabel();
   afterDataChange();
   Store.startWatch();
+  Notif.start();
   if (Store.offline) { notice('Base compartilhada indisponível: ' + (Store.lastError || '') + ' Exibindo a última cópia deste navegador; alterações ficam bloqueadas até reconectar.', 'error'); return; }
   if (!afterSharedLoad.logged) { Shared.logAccess(); afterSharedLoad.logged = true; }
   await offerLocalMigration();
