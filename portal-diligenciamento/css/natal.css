@@ -1,0 +1,74 @@
+/* =====================================================================
+ * ACRO | Diligenciamento — Tema de Natal (v1.9)
+ * Só vale quando js/natal.js coloca a classe "natal" na página.
+ * Cores e enfeites do Painel de Faturamento.
+ * ===================================================================== */
+.natal { --green-900: #005b49; --green-700: #08745d; --title: #123f35; --top: 76px; }
+
+/* Cabeçalho */
+.natal .top { background: linear-gradient(112deg, #004639, #005b49 65%, #08745d); border-bottom: 4px solid #d7e638; }
+.natal .top strong { font-size: 19px; font-weight: 800; }
+.natal .top strong span { font-size: 16px; }
+.natal-topo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.natal-treno { position: absolute; left: 0; width: 272px; height: 68px; visibility: hidden; pointer-events: none; will-change: transform; }
+.natal-treno svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.top .natal-treno { top: 3px; z-index: -1; }
+.natal-botao { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; background: #d7e638; color: #004639; font-weight: 800; font-size: 13px; padding: 7px 14px 7px 10px; cursor: pointer; }
+.natal-botao:hover { background: #e4f05a; }
+.natal-botao svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.natal-botao[aria-pressed="true"] { background: rgba(255, 255, 255, .85); }
+
+/* Pisca-pisca e neve */
+.natal-luzes { position: fixed; top: var(--top); left: 0; right: 0; height: 30px; z-index: 25; pointer-events: none; overflow: hidden; }
+.natal-luzes svg { display: block; }
+.natal-luz { animation: natal-pisca 2s ease-in-out infinite; }
+@keyframes natal-pisca { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.natal-neve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* Faixa atrás das luzes: ao rolar, o texto some antes de chegar nelas */
+.natal main::before { content: ''; position: fixed; top: var(--top); left: var(--sidebar); right: 0; height: 34px; z-index: 19; pointer-events: none; background: linear-gradient(var(--bg) 78%, transparent); }
+.natal.natal .sidebar-collapsed main::before { left: 0; }
+
+/* Menu lateral */
+.natal .sidebar { padding-top: 34px; }
+.natal .side-brand { position: relative; }
+.natal-gorro { position: absolute; left: -7px; top: -13px; width: 34px; height: 28px; transform: rotate(-28deg); filter: drop-shadow(0 2px 2px rgba(0, 50, 40, .3)); pointer-events: none; }
+.natal-bolas { position: absolute; top: 0; right: 8px; width: 80px; height: 120px; pointer-events: none; }
+.natal-bola { animation: natal-balanco 4s ease-in-out infinite alternate; }
+.natal-bola + .natal-bola { animation-delay: -1.7s; }
+@keyframes natal-balanco { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.natal-estrela { animation: natal-pisca 2.4s ease-in-out infinite; }
+.natal-arvore { margin-top: auto; pointer-events: none; }
+.natal-arvore svg { display: block; width: 100%; }
+.natal .side-footer { margin-top: 0; }
+@media (max-height: 700px) { .natal-arvore { display: none; } .natal .side-footer { margin-top: auto; } }
+
+/* Página e rodapé */
+.natal main { display: flex; flex-direction: column; min-height: 100vh; padding-top: calc(var(--top) + 36px); padding-bottom: 0; }
+.natal .summary-head .eyebrow, .natal .filter-panel-head .eyebrow, .natal .heading .eyebrow { color: #08745d; font-weight: 800; }
+.natal .bar-fill { background: linear-gradient(90deg, #83b69f 0%, #279174 54%, #08745d 100%); }
+.natal-cena { position: relative; flex: none; display: flex; justify-content: space-between; align-items: flex-end; height: 176px; margin: auto -24px 0; padding: 0 20px; overflow: hidden; pointer-events: none; }
+.natal-canto { flex: none; display: block; }
+.natal-chao { position: absolute; left: 0; bottom: 0; width: 100%; height: 26px; }
+.natal-cena .natal-treno { bottom: 2px; }
+.natal .page-footer { margin: 0 -24px; padding: 18px 24px; border: 0; align-items: center; background: #005b49; color: #fff; }
+.natal-votos { color: #d7e638; font-size: 15px; }
+
+.natal-parado .natal-luz, .natal-parado .natal-bola, .natal-parado .natal-estrela { animation: none; }
+
+@media (max-width: 900px) {
+  .natal main { padding-bottom: 0; }
+  .natal main::before { left: 0; }
+  .natal-cena { margin-left: -12px; margin-right: -12px; padding: 0 6px; }
+  .natal .page-footer { margin: 0 -12px; padding: 16px 12px; }
+}
+@media (max-width: 620px) {
+  .natal { --top: 60px; }
+  .natal-treno { width: 208px; height: 52px; }
+  .natal .top { padding: 0 12px; }
+  .natal-botao { margin-left: auto; padding: 7px; }
+  .natal-botao span { display: none; }
+  .natal .notif-bell { margin-left: 0; }
+  .natal .page-footer { flex-direction: column; text-align: center; }
+}
+@media print { .natal-neve, .natal-luzes { display: none !important; } }
