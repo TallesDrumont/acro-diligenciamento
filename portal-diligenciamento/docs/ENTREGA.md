@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.9 (atualizada em 23/12/2026, veja as seções 6 a 13; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.10 (atualizada em 23/12/2026, veja as seções 6 a 14; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -263,8 +263,20 @@ A lista fica em `js/config.js` (`delayCategories`). Estilo e scripts passaram a 
 
 Mesmo padrão visual do Painel de Faturamento, nos painéis RJ e PR: cabeçalho em degradê com filete limão, trenó com rastro dourado, pisca-pisca, neve, bolas, gorro no logotipo, pinheiros, presentes e rodapé “Boas festas!”.
 
-- **Período:** aparece sozinho de 1º de dezembro a 6 de janeiro, todo ano. Fora disso, o portal fica com o layout normal.
+- **Período:** aparece sozinho de 1º a 22 de dezembro, todo ano (alterado na versão 1.10; antes ia até 6 de janeiro).
 - **Pausar:** o botão “Boas festas!”, no topo, para ou retoma os movimentos. A escolha vale para aquele navegador. Se o computador estiver configurado para reduzir animações, o tema já abre parado.
 - **Desligar ou mudar as datas:** no início de `js/natal.js` (`ATIVO`, `INICIO` e `FIM`).
 - **Ver fora de época:** acrescente `?natal=1` ao endereço (no Painel PR, `&natal=1`).
 - **Arquivos:** `css/natal.css`, `js/natal.js` e as linhas que os chamam em `index.html`. O tema não lê nem grava pedidos.
+
+---
+
+## 14. Versão 1.10 — tema de Ano Novo (23/12/2026)
+
+Mesmo padrão visual da versão de Ano Novo do Painel de Faturamento, nos painéis RJ e PR: balões com o ano velho virando o novo, fogos, confete, fio de luzes, estrelas, balões, champanhe, taças e a turma dançando no rodapé “Feliz 2027!”.
+
+- **Período:** de 23 de dezembro a 6 de janeiro, todo ano. Em janeiro, os balões mostram só o ano novo. O ano é calculado pela data do computador.
+- **Pausar:** botão “Feliz 2027!”, no topo. Usa a mesma preferência do tema de Natal, por navegador.
+- **Desligar ou mudar as datas:** no início de `js/ano-novo.js` (`ATIVO`, `INICIO` e `FIM`). Para mudar o dia da troca, ajuste também o `FIM` em `js/natal.js`.
+- **Ver fora de época:** `?anonovo=1` ou `?natal=1` no endereço (no Painel PR, `&anonovo=1` ou `&natal=1`).
+- **Arquivos:** `css/ano-novo.css`, `js/ano-novo.js`, `js/natal.js` (datas) e as linhas que os chamam em `index.html`. O tema não lê nem grava pedidos.
