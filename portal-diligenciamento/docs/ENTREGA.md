@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.10 (atualizada em 23/12/2026, veja as seções 6 a 14; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.11 (atualizada em 28/12/2026, veja as seções 6 a 15; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -280,3 +280,12 @@ Mesmo padrão visual da versão de Ano Novo do Painel de Faturamento, nos painé
 - **Desligar ou mudar as datas:** no início de `js/ano-novo.js` (`ATIVO`, `INICIO` e `FIM`). Para mudar o dia da troca, ajuste também o `FIM` em `js/natal.js`.
 - **Ver fora de época:** `?anonovo=1` ou `?natal=1` no endereço (no Painel PR, `&anonovo=1` ou `&natal=1`).
 - **Arquivos:** `css/ano-novo.css`, `js/ano-novo.js`, `js/natal.js` (datas) e as linhas que os chamam em `index.html`. O tema não lê nem grava pedidos.
+
+---
+
+## 15. Versão 1.11 — layout padrão (28/12/2026)
+
+Os temas de Natal (1.9) e de Ano Novo (1.10) foram retirados dos painéis RJ e PR. O portal volta ao layout padrão e não muda mais em datas comemorativas.
+
+- **O que mudou:** `index.html` deixou de chamar `css/natal.css`, `css/ano-novo.css`, `js/natal.js` e `js/ano-novo.js`. Os quatro arquivos continuam no repositório, sem uso.
+- **Sem efeito:** as datas e os endereços `?natal=1` e `?anonovo=1` das seções 13 e 14 não valem mais.
