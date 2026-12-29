@@ -1,6 +1,6 @@
 # Documento de entrega — Ecossistema de Diligenciamento ACRO
 
-**Data:** 08/12/2026 · **Versão:** 1.12 (atualizada em 28/12/2026, veja as seções 6 a 16; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
+**Data:** 08/12/2026 · **Versão:** 1.13 (atualizada em 29/12/2026, veja as seções 6 a 17; notificações da 1.8 em `docs/NOTIFICACOES.md`) · **Referência analisada:** `https://acro-diligenciamento-gerencial.talles-drumont.chatgpt.site/`
 
 ---
 
@@ -299,3 +299,15 @@ Uma nuvem com um recado bem-humorado aparece no canto da tela, uma única vez po
 - **Ver a nuvem:** entre no portal com `?recado=1` no endereço (no Painel PR, `&recado=1`).
 - **Retirar:** apague a linha que chama `js/recado.js` em `index.html`.
 - O recado não lê nem grava pedidos.
+
+---
+
+## 17. Versão 1.13 — nuvem de hora em hora e tema de Halloween (29/12/2026)
+
+Nos painéis RJ e PR.
+
+- **Nuvem de mensagem:** aparece a cada hora cheia, no canto inferior direito, para quem entrou no portal. Quem abre no meio da hora vê a mensagem daquela hora, uma vez. Some com um clique ou em 20 segundos, e espera se houver uma caixa aberta. São 8 mensagens em rodízio, com uma versão neutra para quem usa o tema padrão.
+- **Trocar as mensagens ou desligar a nuvem:** no início de `js/nuvem.js` (`HALLOWEEN`, `PADRAO` e `ATIVO`). Para ver na hora: `?nuvem=1` no endereço.
+- **Tema de Halloween:** cada pessoa liga ou desliga no botão do topo; a escolha vale para aquele navegador. O vermelho de atraso e o verde de concluído não mudam.
+- **Retirar o tema de todos:** `ATIVO = false` em `js/halloween.js`. Não há data para sair sozinho.
+- **Arquivos:** `css/halloween.css`, `js/halloween.js`, `js/nuvem.js` e as linhas que os chamam em `index.html`. Nenhum lê nem grava pedidos.
