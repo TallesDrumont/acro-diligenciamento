@@ -1,0 +1,87 @@
+/* =====================================================================
+ * ACRO | Diligenciamento — Tema de Halloween (v1.13)
+ * Tudo depende da classe "hw", ligada por js/halloween.js. Vermelho de
+ * atraso e verde de concluído não mudam: continuam indicando situação.
+ * ===================================================================== */
+.hw-peca, .hw-chapeu { display: none; }
+.hw-botao { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 99px; background: transparent; color: #fff; font-weight: 600; font-size: 12.5px; padding: 4px 13px 4px 8px; cursor: pointer; }
+.hw-botao:hover { background: rgba(255, 255, 255, .14); }
+.hw-botao svg { width: 24px; height: 20px; }
+
+@media screen {
+.hw { --green-900: #2b1745; --green-700: #5b2a8c; --green-050: #f3ecfa; --lime: #ff8c1a; --ink: #35294a; --title: #2c1747; --muted: #6d607f; --border: #e4dbec; --bg: #f8f5fb; --top: 76px; }
+.hw .hw-peca, .hw .hw-chapeu { display: block; }
+.hw .top { background: linear-gradient(105deg, #1c0f2e, #3a1d5e 55%, #7a2f6b 82%, #c2560c); border-bottom: 4px solid #ff8c1a; }
+.hw .top strong { font-size: 19px; font-weight: 800; }
+.hw .top strong span { font-size: 16px; }
+.hw .hw-botao { background: #ff8c1a; border-color: #ff8c1a; color: #1c0f2e; font-weight: 800; }
+.hw .hw-botao:hover { background: #ffa347; }
+.hw th { background: #f3ecfa; }
+.hw .tabs button.active { border-color: #d9c5ec; }
+.hw .branch-toggle-link { background: #faf6fd; }
+.hw .kpi { background: #fdfbff; }
+.hw .kpi:not(.red):not(.teal) strong { color: #2c1747; }
+}
+
+/* Cabeçalho */
+.hw-ceu { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.hw-lua { position: absolute; left: 50%; top: 9px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 34% 36%, #f3d58b 0 5px, transparent 6px), radial-gradient(circle at 64% 62%, #f3d58b 0 8px, transparent 9px), #ffe9ad; box-shadow: 0 0 26px 8px rgba(255, 233, 173, .35); }
+.hw-tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hw-bruxa { position: absolute; left: 0; top: 4px; width: 152px; will-change: transform; }
+.hw-bruxa svg { display: block; width: 100%; overflow: visible; }
+
+/* Página */
+.hw-fundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.hw-varal { position: fixed; top: var(--top); left: 0; right: 0; height: 34px; z-index: 25; pointer-events: none; overflow: hidden; }
+.hw-varal svg { display: block; }
+.hw main::before { content: ''; position: fixed; top: var(--top); left: var(--sidebar); right: 0; height: 36px; z-index: 19; pointer-events: none; background: linear-gradient(var(--bg) 80%, transparent); }
+.hw .sidebar-collapsed main::before { left: 0; }
+.hw main { display: flex; flex-direction: column; min-height: 100vh; padding-top: calc(var(--top) + 40px); padding-bottom: 0; }
+
+/* Menu lateral */
+.hw .sidebar { padding-top: 40px; }
+.hw .side-brand { position: relative; }
+.hw-chapeu { position: absolute; left: -7px; top: -17px; width: 42px; height: 34px; transform: rotate(-14deg); pointer-events: none; }
+.hw-teia { position: absolute; top: 0; right: 0; width: 100px; height: 118px; overflow: hidden; pointer-events: none; }
+.hw-teia svg { display: block; width: 100%; }
+.hw-turma { margin-top: auto; pointer-events: none; }
+.hw-turma svg { display: block; width: 100%; }
+.hw .side-footer { margin-top: 0; }
+
+/* Fim da página */
+.hw-cena { flex: none; height: 240px; margin: auto -24px 0; overflow: hidden; pointer-events: none; background: linear-gradient(transparent, rgba(255, 140, 26, .28) 45%, #a8508a 78%, #5b2a8c); }
+.hw-colina { display: block; width: 100%; height: 100%; }
+.hw .page-footer { margin: 0 -24px; padding: 16px 24px; border: 0; align-items: center; background: #1c0f2e; color: #fff; }
+.hw-votos { color: #ffa347; font-size: 15px; }
+
+/* Movimentos */
+.hw-brilho { animation: hw-brilho 2.6s ease-in-out infinite; }
+.hw-brilho.hw-b2 { animation-delay: -1.300s; }
+@keyframes hw-brilho { 0%, 100% { opacity: 1; } 45% { opacity: .72; } 60% { opacity: .95; } }
+.hw-janela { animation: hw-brilho 4s ease-in-out infinite; }
+.hw-fantasma { animation: hw-flutua 3.4s ease-in-out infinite alternate; }
+.hw-fantasma.hw-f2 { animation-delay: -1.800s; }
+@keyframes hw-flutua { from { transform: translateY(3px); } to { transform: translateY(-9px); } }
+.hw-aranha { animation: hw-desce 7s ease-in-out infinite alternate; }
+@keyframes hw-desce { from { transform: translateY(-14px); } to { transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .hw-brilho, .hw-janela, .hw-fantasma, .hw-aranha { animation: none; } }
+
+@media (max-height: 760px) { .hw .hw-turma { display: none; } .hw .side-footer { margin-top: auto; } }
+@media (max-width: 900px) {
+  .hw main { padding-bottom: 0; }
+  .hw main::before { left: 0; }
+  .hw-cena { margin-left: -12px; margin-right: -12px; }
+  .hw .page-footer { margin: 0 -12px; padding: 14px 12px; }
+}
+@media (max-width: 620px) {
+  .hw { --top: 60px; }
+  .hw .top { padding: 0 12px; }
+  .hw-lua { width: 40px; height: 40px; top: 8px; }
+  .hw-bruxa { width: 116px; }
+  .hw-botao { margin-left: auto; padding: 4px 6px; }
+  .hw-botao span { display: none; }
+  .notif-bell { margin-left: 0; }
+  .hw-cena { height: 190px; }
+  .hw .page-footer { flex-direction: column; text-align: center; }
+}
+@media print { .hw .hw-fundo, .hw .hw-varal, .hw .hw-cena { display: none; } }
